@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - Real Estate Management{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 text-uppercase tracking-wider">User Directory</h5>
+        <a href="{% url 'user_create' %}" class="btn btn-sm btn-primary">Create User</a>
+    </div>
+    <div class="card-body p-4">
+        <!-- Search filter -->
+        <form method="get" action="{% url 'manage_users' %}" class="row g-2 mb-3 bg-light p-3 border rounded">
+            <div class="col-md-9">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Search by username, name, or email..." value="{{ q }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-dark flex-grow-1">Search</button>
+                <a href="{% url 'manage_users' %}" class="btn btn-sm btn-outline-secondary flex-grow-1">Clear</a>
+            </div>
+        </form>
+
+        <div class="table-responsive border rounded">
+            <table class="table table-bordered table-striped align-middle mb-0" style="font-size: 0.9rem;">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th class="text-center">Role</th>
+                        <th class="text-center">Login Access</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users_list %}
+                        <tr>
+                            <td class="fw-bold">{{ u.username }}</td>
+                            <td>{{ u.email|default:"-" }}</td>
+                            <td>{{ u.first_name|default:"-" }}</td>
+                            <td>{{ u.last_name|default:"-" }}</td>
+                            <td class="text-center">
+                                {% if u.is_superuser %}
+                                    <span class="badge bg-primary">Admin</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">User</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if u.is_active %}
+                                    <span class="badge bg-success">Enabled</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Disabled</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-1">
+                                    <a href="{% url 'user_edit' u.pk %}" class="btn btn-xs btn-outline-secondary px-2 py-0" style="font-size: 0.75rem;">Edit</a>
+                                    
+                                    <a href="{% url 'user_reset_password' u.pk %}" class="btn btn-xs btn-outline-warning px-2 py-0 text-dark" style="font-size: 0.75rem;">Reset Pwd</a>
+                                    
+                                    <!-- Toggle login access -->
+                                    <form action="{% url 'user_toggle_login' u.pk %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-xs {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} px-2 py-0" style="font-size: 0.75rem;" {% if u == request.user %}disabled{% endif %}>
+                                            {% if u.is_active %}Disable Login{% else %}Enable Login{% endif %}
+                                        </button>
+                                    </form>
+
+                                    <!-- Toggle admin level privilege -->
+                                    <form action="{% url 'user_toggle_admin' u.pk %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-xs {% if u.is_superuser %}btn-outline-info{% else %}btn-outline-primary{% endif %} px-2 py-0" style="font-size: 0.75rem;" {% if u == request.user %}disabled{% endif %}>
+                                            {% if u.is_superuser %}Revoke Admin{% else %}Grant Admin{% endif %}
+                                        </button>
+                                    </form>
+
+                                    <!-- Delete account -->
+                                    <form action="{% url 'user_delete' u.pk %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete user {{ u.username }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-0" style="font-size: 0.75rem;" {% if u == request.user %}disabled{% endif %}>
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No users found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

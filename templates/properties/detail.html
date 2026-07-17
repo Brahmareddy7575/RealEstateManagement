@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Property Details - Real Estate Management{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 text-uppercase tracking-wider">
+            {% if edit_mode %}Edit Property: {{ property.llc_name }}{% else %}Property Details: {{ property.llc_name }}{% endif %}
+        </h5>
+        <div>
+            {% if not edit_mode %}
+                <a href="?edit=true" class="btn btn-sm btn-primary">Edit</a>
+            {% endif %}
+            <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-light">Back to List</a>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        {% if edit_mode %}
+            <!-- Edit Form Mode -->
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <!-- LLC Name & Address (Required) -->
+                    <div class="col-md-6">
+                        <label for="id_llc_name" class="form-label fw-bold">LLC Name <span class="text-danger">*</span></label>
+                        {{ form.llc_name }}
+                        {% if form.llc_name.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.llc_name.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_property_address" class="form-label fw-bold">Property Address <span class="text-danger">*</span></label>
+                        {{ form.property_address }}
+                        {% if form.property_address.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.property_address.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Buy Details (Optional) -->
+                    <div class="col-md-3">
+                        <label for="id_buy_date" class="form-label">Buy Date</label>
+                        {{ form.buy_date }}
+                        {% if form.buy_date.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.buy_date.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_buy_title" class="form-label">Buy Title</label>
+                        {{ form.buy_title }}
+                        {% if form.buy_title.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.buy_title.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_seller" class="form-label">Seller</label>
+                        {{ form.seller }}
+                        {% if form.seller.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.seller.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_price" class="form-label">Price ($)</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.price.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Financing & Rehab (Optional) -->
+                    <div class="col-md-3">
+                        <label for="id_lender" class="form-label">Lender</label>
+                        {{ form.lender }}
+                        {% if form.lender.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.lender.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_rehab_cost" class="form-label">Rehab Cost ($)</label>
+                        {{ form.rehab_cost }}
+                        {% if form.rehab_cost.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.rehab_cost.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id_arv" class="form-label">ARV ($)</label>
+                        {{ form.arv }}
+                        {% if form.arv.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.arv.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Sell Details (Optional) -->
+                    <div class="col-md-4">
+                        <label for="id_sell_title" class="form-label">Sell Title</label>
+                        {{ form.sell_title }}
+                        {% if form.sell_title.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.sell_title.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_sale_price" class="form-label">Sale Price ($)</label>
+                        {{ form.sale_price }}
+                        {% if form.sale_price.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.sale_price.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_sell_date" class="form-label">Sell Date</label>
+                        {{ form.sell_date }}
+                        {% if form.sell_date.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.sell_date.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4 border-top pt-3 d-flex justify-content-end gap-2">
+                    <a href="{% url 'property_detail' property.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-dark">Save</button>
+                </div>
+            </form>
+        {% else %}
+            <!-- Read-Only View Mode -->
+            <div class="row g-4">
+                <!-- Main Header block -->
+                <div class="col-md-6 border-bottom pb-2">
+                    <div class="text-muted small text-uppercase fw-bold">LLC Name</div>
+                    <div class="fs-4 fw-bold text-dark">{{ property.llc_name }}</div>
+                </div>
+                <div class="col-md-6 border-bottom pb-2">
+                    <div class="text-muted small text-uppercase fw-bold">Property Address</div>
+                    <div class="fs-5 text-dark" style="white-space: pre-line;">{{ property.property_address }}</div>
+                </div>
+
+                <!-- Buy details -->
+                <div class="col-12 mt-4">
+                    <h6 class="text-uppercase text-secondary border-bottom pb-1 mb-3">Buy / Acquisition Details</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Buy Date</div>
+                            <div class="fw-semibold text-dark">{{ property.buy_date|default:"-" }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Buy Title</div>
+                            <div class="fw-semibold text-dark">{{ property.buy_title|default:"-" }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Seller</div>
+                            <div class="fw-semibold text-dark">{{ property.seller|default:"-" }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Acquisition Price</div>
+                            <div class="fw-semibold text-dark">{% if property.price %}${{ property.price }}{% else %}-{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financing & Rehab -->
+                <div class="col-12 mt-4">
+                    <h6 class="text-uppercase text-secondary border-bottom pb-1 mb-3">Financing & Rehab Details</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="text-muted small text-uppercase">Lender</div>
+                            <div class="fw-semibold text-dark">{{ property.lender|default:"-" }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted small text-uppercase">Rehab Cost</div>
+                            <div class="fw-semibold text-dark">{% if property.rehab_cost %}${{ property.rehab_cost }}{% else %}-{% endif %}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted small text-uppercase">ARV (After Repair Value)</div>
+                            <div class="fw-semibold text-dark">{% if property.arv %}${{ property.arv }}{% else %}-{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sell details -->
+                <div class="col-12 mt-4">
+                    <h6 class="text-uppercase text-secondary border-bottom pb-1 mb-3">Sell / Exit Details</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="text-muted small text-uppercase">Sell Title</div>
+                            <div class="fw-semibold text-dark">{{ property.sell_title|default:"-" }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted small text-uppercase">Sale Price</div>
+                            <div class="fw-semibold text-dark">{% if property.sale_price %}${{ property.sale_price }}{% else %}-{% endif %}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted small text-uppercase">Sell Date</div>
+                            <div class="fw-semibold text-dark">{{ property.sell_date|default:"-" }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System audit timestamps -->
+                <div class="col-12 mt-5 pt-3 border-top d-flex justify-content-between text-muted small">
+                    <div>Created: {{ property.created_at }}</div>
+                    <div>Last Updated: {{ property.updated_at }}</div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

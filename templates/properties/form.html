@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Property - Real Estate Management{% endblock %}
+{% block title %}{% if is_edit %}Modify{% else %}Add{% endif %} Property - Real Estate Management{% endblock %}
 
 {% block content %}
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-dark text-white py-3">
-        <h5 class="mb-0 text-uppercase tracking-wider">{% if is_edit %}Edit{% else %}Add New{% endif %} Property</h5>
+        <h5 class="mb-0 text-uppercase tracking-wider">{% if is_edit %}Modify{% else %}Add New{% endif %} Property</h5>
     </div>
     <div class="card-body p-4">
         <form method="post" novalidate>

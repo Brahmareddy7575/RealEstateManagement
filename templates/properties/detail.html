@@ -6,18 +6,18 @@
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
         <h5 class="mb-0 text-uppercase tracking-wider">
-            {% if edit_mode %}Edit Property: {{ property.llc_name }}{% else %}Property Details: {{ property.llc_name }}{% endif %}
+            {% if edit_mode %}Modify Property: {{ property.llc_name }}{% else %}Property Details: {{ property.llc_name }}{% endif %}
         </h5>
         <div>
             {% if not edit_mode %}
-                <a href="?edit=true" class="btn btn-sm btn-primary">Edit</a>
+                <a href="?edit=true" class="btn btn-sm btn-primary">Modify</a>
             {% endif %}
             <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-light">Back to List</a>
         </div>
     </div>
     <div class="card-body p-4">
         {% if edit_mode %}
-            <!-- Edit Form Mode -->
+            <!-- Modify Form Mode -->
             <form method="post" novalidate>
                 {% csrf_token %}
                 

@@ -3,6 +3,7 @@
 {% block title %}Dashboard - Real Estate Management{% endblock %}
 
 {% block content %}
+<div class="dashboard-zoom">
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
         <h5 class="mb-0 text-uppercase tracking-wider">Properties Spreadsheet</h5>
@@ -106,7 +107,7 @@
                         <tr>
                             <td>{{ p.id }}</td>
                             <td class="fw-bold">{{ p.llc_name }}</td>
-                            <td>{{ p.property_address }}</td>
+                            <td><a href="{% url 'property_detail' p.pk %}" class="text-primary text-decoration-none fw-semibold">{{ p.property_address }}</a></td>
                             <td>{{ p.buy_date|default:"-" }}</td>
                             <td>{{ p.buy_title|default:"-" }}</td>
                             <td>{{ p.seller|default:"-" }}</td>
@@ -118,8 +119,7 @@
                             <td class="text-end">{% if p.sale_price %}${{ p.sale_price }}{% else %}-{% endif %}</td>
                             <td>{{ p.sell_date|default:"-" }}</td>
                             <td class="action-cell">
-                                <a href="{% url 'property_detail' p.pk %}" class="btn btn-xs btn-outline-dark px-2 py-0" style="font-size: 0.75rem;">View</a>
-                                <a href="{% url 'property_edit' p.pk %}" class="btn btn-xs btn-outline-primary px-2 py-0" style="font-size: 0.75rem;">Edit</a>
+                                <a href="{% url 'property_edit' p.pk %}" class="btn btn-xs btn-outline-primary px-2 py-0" style="font-size: 0.75rem;">Modify</a>
                                 <form action="{% url 'property_delete' p.pk %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete {{ p.llc_name }}?');">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-0" style="font-size: 0.75rem;">Delete</button>
@@ -177,5 +177,6 @@
             </nav>
         {% endif %}
     </div>
+</div>
 </div>
 {% endblock %}

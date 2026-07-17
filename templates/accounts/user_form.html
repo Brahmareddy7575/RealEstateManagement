@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if is_edit %}Edit{% else %}Create{% endif %} User - Real Estate Management{% endblock %}
+{% block title %}{% if is_edit %}Modify{% else %}Create{% endif %} User - Real Estate Management{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-dark text-white py-3">
-                <h5 class="mb-0 text-uppercase tracking-wider">{% if is_edit %}Edit User Details: {{ target_user.username }}{% else %}Create New User{% endif %}</h5>
+                <h5 class="mb-0 text-uppercase tracking-wider">{% if is_edit %}Modify User Details: {{ target_user.username }}{% else %}Create New User{% endif %}</h5>
             </div>
             <div class="card-body p-4">
                 <form method="post" novalidate>

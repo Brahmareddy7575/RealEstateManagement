@@ -85,3 +85,9 @@ body {
     background-color: #e9ecef;
     opacity: 1;
 }
+
+/* Reduce overall zoom in dashboard */
+.dashboard-zoom {
+    zoom: 0.9;
+}
+

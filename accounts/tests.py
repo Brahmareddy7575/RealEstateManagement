@@ -125,3 +125,16 @@ class AccountTests(TestCase):
         # Check that the duplicate badge inside the navbar is removed
         self.assertNotContains(response, '<span class="badge bg-secondary me-1">Admin</span>')
         self.assertNotContains(response, '<span class="badge bg-secondary me-1">User</span>')
+
+    def test_manage_users_search_controls_commented_out(self):
+        response = self.client.get(reverse('manage_users'))
+        self.assertEqual(response.status_code, 200)
+
+        # Page and table render normally
+        self.assertContains(response, 'User Directory')
+        self.assertContains(response, 'superman')
+
+        # Search bar input, Search button, and Clear button must not be visible/rendered
+        self.assertNotContains(response, '<input type="text" name="q"')
+        self.assertNotContains(response, '<button type="submit" class="btn btn-sm btn-dark flex-grow-1">Search</button>')
+        self.assertNotContains(response, 'Clear</a>')

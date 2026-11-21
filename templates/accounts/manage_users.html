@@ -9,6 +9,7 @@
         <a href="{% url 'user_create' %}" class="btn btn-sm btn-primary">Create User</a>
     </div>
     <div class="card-body p-4">
+        {% comment %}
         <!-- Search filter -->
         <form method="get" action="{% url 'manage_users' %}" class="row g-2 mb-3 bg-light p-3 border rounded">
             <div class="col-md-9">
@@ -19,6 +20,7 @@
                 <a href="{% url 'manage_users' %}" class="btn btn-sm btn-outline-secondary flex-grow-1">Clear</a>
             </div>
         </form>
+        {% endcomment %}
 
         <div class="table-responsive border rounded">
             <table class="table table-bordered table-striped align-middle mb-0" style="font-size: 0.9rem;">

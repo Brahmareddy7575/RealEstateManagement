@@ -1,26 +1,23 @@
 """
 URL configuration for real_estate_management project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+from properties import views as property_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('dashboard.urls')),
     path('accounts/', include('accounts.urls')),
     path('properties/', include('properties.urls')),
+    
+    # Root alias routes for sheet-specific CRUD
+    path('<str:sheet>/add/', property_views.sheet_property_add_view, name='root_sheet_property_add'),
+    path('<str:sheet>/<int:pk>/change/', property_views.sheet_property_change_view, name='root_sheet_property_change'),
+    path('<str:sheet>/<int:pk>/delete/', property_views.sheet_property_delete_view, name='root_sheet_property_delete'),
 ]
 
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

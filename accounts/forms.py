@@ -37,10 +37,19 @@ class UserEditForm(forms.ModelForm):
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
         }
         
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, current_user=None, **kwargs):
+        self.current_user = current_user
         super().__init__(*args, **kwargs)
-        if self.instance:
+        if self.instance and self.instance.pk:
             self.fields['is_admin'].initial = self.instance.is_superuser
+
+    def clean_is_admin(self):
+        # When an admin edits their own account, the is_admin field is disabled in HTML (not submitted)
+        # Preserve their superuser status so they don't accidentally demote themselves
+        if self.current_user and self.instance and self.instance.pk == self.current_user.pk:
+            return self.instance.is_superuser
+        # Otherwise read checkbox state: unchecked in HTML means not submitted / False
+        return bool(self.cleaned_data.get('is_admin', False))
 
     def save(self, commit=True):
         user = super().save(commit=False)

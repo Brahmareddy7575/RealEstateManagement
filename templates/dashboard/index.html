@@ -1,182 +1,214 @@
 {% extends 'base.html' %}
 
-{% block title %}Dashboard - Real Estate Management{% endblock %}
+{% block title %}{{ sheet_name }} - Dashboard - Real Estate Management{% endblock %}
 
 {% block content %}
 <div class="dashboard-zoom">
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-        <h5 class="mb-0 text-uppercase tracking-wider">Properties Spreadsheet</h5>
-        <a href="{% url 'property_add' %}" class="btn btn-sm btn-primary">Add Property</a>
-    </div>
-    <div class="card-body p-3">
-        <!-- Search Filters Form -->
-        <form method="get" action="{% url 'dashboard' %}" class="row g-2 mb-3 bg-light p-3 border rounded">
-            <!-- Keep sorting param -->
-            <input type="hidden" name="sort" value="{{ sort_param }}">
-            
-            <div class="col-md-4">
-                <label for="q_llc" class="form-label small fw-bold mb-1">Search LLC Name</label>
-                <input type="text" name="q_llc" id="q_llc" class="form-control form-control-sm" placeholder="Enter LLC Name..." value="{{ q_llc }}">
-            </div>
-            <div class="col-md-4">
-                <label for="q_addr" class="form-label small fw-bold mb-1">Search Property Address</label>
-                <input type="text" name="q_addr" id="q_addr" class="form-control form-control-sm" placeholder="Enter Property Address..." value="{{ q_addr }}">
-            </div>
-            <div class="col-md-4 d-flex align-items-end gap-2">
-                <button type="submit" class="btn btn-sm btn-dark flex-grow-1">Filter</button>
-                <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary flex-grow-1">Clear Filters</a>
-            </div>
-        </form>
 
-        <!-- Excel Spreadsheet-like Table Container -->
-        <div class="spreadsheet-container rounded border">
-            <table class="table table-bordered table-spreadsheet align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>
-                            <a href="?sort={{ sort_id }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                ID {% if sort_param == 'id' %}▲{% elif sort_param == '-id' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_llc }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                LLC Name {% if sort_param == 'llc_name' %}▲{% elif sort_param == '-llc_name' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_addr }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Property Address {% if sort_param == 'property_address' %}▲{% elif sort_param == '-property_address' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_buy_date }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Buy Date {% if sort_param == 'buy_date' %}▲{% elif sort_param == '-buy_date' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_buy_title }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Buy Title {% if sort_param == 'buy_title' %}▲{% elif sort_param == '-buy_title' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_seller }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Seller {% if sort_param == 'seller' %}▲{% elif sort_param == '-seller' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_price }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Price {% if sort_param == 'price' %}▲{% elif sort_param == '-price' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_lender }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Lender {% if sort_param == 'lender' %}▲{% elif sort_param == '-lender' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_rehab }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Rehab Cost {% if sort_param == 'rehab_cost' %}▲{% elif sort_param == '-rehab_cost' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_arv }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                ARV {% if sort_param == 'arv' %}▲{% elif sort_param == '-arv' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_sell_title }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Sell Title {% if sort_param == 'sell_title' %}▲{% elif sort_param == '-sell_title' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_sale_price }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Sale Price {% if sort_param == 'sale_price' %}▲{% elif sort_param == '-sale_price' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th>
-                            <a href="?sort={{ sort_sell_date }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}" class="text-white text-decoration-none d-block">
-                                Sell Date {% if sort_param == 'sell_date' %}▲{% elif sort_param == '-sell_date' %}▼{% endif %}
-                            </a>
-                        </th>
-                        <th class="text-white bg-dark">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for p in page_obj %}
-                        <tr>
-                            <td>{{ p.id }}</td>
-                            <td class="fw-bold">{{ p.llc_name }}</td>
-                            <td><a href="{% url 'property_detail' p.pk %}" class="text-primary text-decoration-none fw-semibold">{{ p.property_address }}</a></td>
-                            <td>{{ p.buy_date|default:"-" }}</td>
-                            <td>{{ p.buy_title|default:"-" }}</td>
-                            <td>{{ p.seller|default:"-" }}</td>
-                            <td class="text-end">{% if p.price %}${{ p.price }}{% else %}-{% endif %}</td>
-                            <td>{{ p.lender|default:"-" }}</td>
-                            <td class="text-end">{% if p.rehab_cost %}${{ p.rehab_cost }}{% else %}-{% endif %}</td>
-                            <td class="text-end">{% if p.arv %}${{ p.arv }}{% else %}-{% endif %}</td>
-                            <td>{{ p.sell_title|default:"-" }}</td>
-                            <td class="text-end">{% if p.sale_price %}${{ p.sale_price }}{% else %}-{% endif %}</td>
-                            <td>{{ p.sell_date|default:"-" }}</td>
-                            <td class="action-cell">
-                                <a href="{% url 'property_edit' p.pk %}" class="btn btn-xs btn-outline-primary px-2 py-0" style="font-size: 0.75rem;">Modify</a>
-                                <form action="{% url 'property_delete' p.pk %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete {{ p.llc_name }}?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-0" style="font-size: 0.75rem;">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="14" class="text-center text-muted py-4">No properties found.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <!-- ======================================================================= -->
+    <!-- 8-SHEET EXCEL NAVIGATION BUTTONS                                        -->
+    <!-- ======================================================================= -->
+    <div class="card sheet-nav-container shadow-sm border-0 mb-3">
+        <div class="card-body py-2 px-3 bg-white">
+            <div class="sheet-nav-bar">
+                {% for nav in sheet_nav_items %}
+                    <a href="?sheet={{ nav.key }}&status={{ status_filter }}&sort={{ sort_param }}"
+                       class="sheet-nav-btn {% if nav.is_active %}active{% endif %}"
+                       title="View {{ nav.name }} sheet records">
+                        <span>{{ nav.name }}</span>
+                        <span class="badge sheet-nav-badge ms-2">
+                            {{ nav.count }}
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
         </div>
-
-        <!-- Pagination Controls -->
-        {% if page_obj.has_other_pages %}
-            <nav class="d-flex justify-content-between align-items-center mt-3">
-                <span class="text-muted small">
-                    Showing Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} (Total: {{ page_obj.paginator.count }} items)
-                </span>
-                <ul class="pagination pagination-sm mb-0">
-                    {% if page_obj.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}&sort={{ sort_param }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}">Previous</a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled">
-                            <span class="page-link">Previous</span>
-                        </li>
-                    {% endif %}
-
-                    {% for num in page_obj.paginator.page_range %}
-                        {% if page_obj.number == num %}
-                            <li class="page-item active">
-                                <span class="page-link bg-dark border-dark">{{ num }}</span>
-                            </li>
-                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                            <li class="page-item">
-                                <a class="page-link text-dark" href="?page={{ num }}&sort={{ sort_param }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}">{{ num }}</a>
-                            </li>
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if page_obj.has_next %}
-                        <li class="page-item">
-                            <a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}&sort={{ sort_param }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}">Next</a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled">
-                            <span class="page-link">Next</span>
-                        </li>
-                    {% endif %}
-                </ul>
-            </nav>
-        {% endif %}
     </div>
-</div>
+
+    <!-- Properties Card Container -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 flex-wrap gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <h5 class="mb-0 text-uppercase tracking-wider fw-bold">
+                    {{ sheet_name }}
+                </h5>
+                <span class="badge bg-primary fs-6">{{ page_obj.paginator.count }} Records</span>
+                {% if status_filter == 'deleted' %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-trash me-1"></i> Deleted Records View</span>
+                {% elif status_filter == 'all' %}
+                    <span class="badge bg-info text-dark"><i class="bi bi-layers me-1"></i> All Records</span>
+                {% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'sheet_property_add' current_sheet %}" class="btn btn-sm btn-success fw-semibold shadow-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Add Property to {{ sheet_name }}
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-3">
+            {% comment %}
+            <!-- Search Filters Form -->
+            <form method="get" action="{% url 'dashboard' %}" class="row g-2 mb-3 bg-light p-3 border rounded">
+                <input type="hidden" name="sheet" value="{{ current_sheet }}">
+                <input type="hidden" name="sort" value="{{ sort_param }}">
+
+                <div class="col-md-3">
+                    <label for="q_general" class="form-label small fw-bold mb-1">Quick Search</label>
+                    <input type="text" name="q" id="q_general" class="form-control form-control-sm" placeholder="Search across fields..." value="{{ q_general }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="q_llc" class="form-label small fw-bold mb-1">LLC Name</label>
+                    <input type="text" name="q_llc" id="q_llc" class="form-control form-control-sm" placeholder="Filter by LLC..." value="{{ q_llc }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="q_addr" class="form-label small fw-bold mb-1">Property Address</label>
+                    <input type="text" name="q_addr" id="q_addr" class="form-control form-control-sm" placeholder="Filter by Address..." value="{{ q_addr }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label small fw-bold mb-1">Status</label>
+                    <select name="status" id="status" class="form-select form-select-sm">
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Properties</option>
+                        <option value="deleted" {% if status_filter == 'deleted' %}selected{% endif %}>Deleted Properties</option>
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Records</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end gap-1">
+                    <button type="submit" class="btn btn-sm btn-dark flex-grow-1">Filter</button>
+                    <a href="{% url 'dashboard' %}?sheet={{ current_sheet }}" class="btn btn-sm btn-outline-secondary flex-grow-1">Clear</a>
+                </div>
+            </form>
+            {% endcomment %}
+
+            <!-- Excel Spreadsheet-like Table Container Matching Sheet Exactly with Horizontal Scroll -->
+            <div class="spreadsheet-container rounded border" style="overflow-x: auto; max-width: 100%;">
+                <table class="table table-bordered table-hover table-spreadsheet align-middle mb-0" style="white-space: nowrap;">
+                    <thead class="table-dark">
+                        <tr>
+                            <!-- Exact Excel Sheet Columns in Order -->
+                            {% for col in header_columns %}
+                                <th class="text-{{ col.align }}" style="min-width: {{ col.width }}ch; width: {{ col.width }}ch;">
+                                    <a href="?sort={{ col.sort_toggle }}&sheet={{ current_sheet }}&q={{ q_general }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}&status={{ status_filter }}" class="text-white text-decoration-none d-block">
+                                        {{ col.header }} {% if col.is_sorted %}{% if col.sort_desc %}▼{% else %}▲{% endif %}{% endif %}
+                                    </a>
+                                </th>
+                            {% endfor %}
+                            <!-- Dedicated Actions Column -->
+                            <th class="text-center text-nowrap action-header" style="min-width: 150px; width: 150px;">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in formatted_rows %}
+                            <tr {% if row.is_deleted %}class="table-secondary"{% endif %}>
+                                {% for cell in row.cells %}
+                                    {% if cell.is_address %}
+                                        <td class="fw-semibold text-{{ cell.align }}">
+                                            <a href="{% url 'property_detail' row.pk %}" class="text-primary text-decoration-none" title="View Property Detail">
+                                                {{ cell.value }}
+                                            </a>
+                                        </td>
+                                    {% elif cell.type == 'currency' or cell.type == 'arv' %}
+                                        <td class="text-{{ cell.align }} font-monospace {% if not cell.is_null %}fw-semibold{% else %}text-muted{% endif %}">
+                                            {{ cell.value }}
+                                        </td>
+                                    {% elif cell.type == 'date' %}
+                                        <td class="text-{{ cell.align }} font-monospace text-nowrap {% if cell.is_null %}text-muted{% endif %}">
+                                            {{ cell.value }}
+                                        </td>
+                                    {% elif cell.type == 'id' %}
+                                        <td class="text-{{ cell.align }} fw-bold text-primary font-monospace">
+                                            <a href="{% url 'property_detail' row.pk %}" class="text-primary text-decoration-none">
+                                                {{ cell.value }}
+                                            </a>
+                                        </td>
+                                    {% else %}
+                                        <td class="text-{{ cell.align }} {% if cell.is_null %}text-muted{% endif %}">
+                                            {{ cell.value }}
+                                        </td>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- Actions Column -->
+                                <td class="text-center text-nowrap action-cell">
+                                    {% if row.is_deleted %}
+                                        <form method="post" action="{% url 'property_restore' row.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-success btn-sm btn-action-edit" title="Restore Property #{{ row.PropertyID }}">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <a href="{% url 'sheet_property_change' current_sheet row.pk %}"
+                                               class="btn btn-outline-primary btn-sm btn-action-edit"
+                                               title="Edit Property #{{ row.PropertyID }}">
+                                                <i class="bi bi-pencil-square"></i> Edit
+                                            </a>
+                                            <form method="post"
+                                                  action="{% url 'sheet_property_delete' current_sheet row.pk %}"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Are you sure you want to delete Property #{{ row.PropertyID }} ({{ row.prop.property_address|default:'No address'|escapejs }})? This record will be safely soft-deleted.');">
+                                                {% csrf_token %}
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm btn-action-delete"
+                                                        title="Delete Property #{{ row.PropertyID }}">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{{ header_columns|length|add:'1' }}" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No property records found for <strong>{{ sheet_name }}</strong>.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Properties Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="text-muted small">
+                        Showing Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} (Total: {{ page_obj.paginator.count }} records)
+                    </span>
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-dark" href="?sheet={{ current_sheet }}&page={{ page_obj.previous_page_number }}&q={{ q_general }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}&status={{ status_filter }}&sort={{ sort_param }}">Previous</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link bg-dark border-dark">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link text-dark" href="?sheet={{ current_sheet }}&page={{ num }}&q={{ q_general }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}&status={{ status_filter }}&sort={{ sort_param }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-dark" href="?sheet={{ current_sheet }}&page={{ page_obj.next_page_number }}&q={{ q_general }}&q_llc={{ q_llc }}&q_addr={{ q_addr }}&status={{ status_filter }}&sort={{ sort_param }}">Next</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+        </div>
+    </div>
+
 </div>
 {% endblock %}

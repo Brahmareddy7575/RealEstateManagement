@@ -1,0 +1,397 @@
+"""
+Sheet configuration definitions for the 8 Excel sheets from 'CR Master 2026_updated.xlsx'.
+Provides the exact Excel column headers, column order, field mappings, column widths, and alignments.
+"""
+
+SHEET_KEYS = [
+    'portfolio',
+    'buy_pending',
+    'ready_for_rehab',
+    'rehab',
+    'close_to_finish',
+    'active',
+    'sale_pending',
+    'sold',
+]
+
+SHEET_CONFIGS = {
+    'portfolio': {
+        'key': 'portfolio',
+        'name': 'Portfolio',
+        'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 16, 'align': 'center'},
+            {'header': 'LLCName', 'field': 'llc_name', 'type': 'text', 'width': 20, 'align': 'center'},
+            {'header': 'PropertyAddress', 'field': 'property_address', 'type': 'address', 'width': 48, 'align': 'left'},
+            {'header': 'BuyDate', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'BuyTitle', 'field': 'buy_title', 'type': 'text', 'width': 14, 'align': 'left'},
+            {'header': 'SellTitle', 'field': 'sell_title', 'type': 'text', 'width': 14, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 14, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 12, 'align': 'center'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
+            {'header': 'BuyPrice', 'field': 'price', 'type': 'currency', 'width': 18, 'align': 'right'},
+            {'header': 'Xprice', 'field': 'x_price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 13, 'align': 'right'},
+            {'header': 'Lending', 'field': 'lending', 'type': 'currency', 'width': 13, 'align': 'right'},
+            {'header': 'BuyerPart', 'field': 'buyer_part', 'type': 'currency', 'width': 13, 'align': 'right'},
+            {'header': 'LenderPart', 'field': 'lender_part', 'type': 'currency', 'width': 13, 'align': 'right'},
+            {'header': 'SaleDate', 'field': 'sell_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'SalePrice', 'field': 'sale_price', 'type': 'currency', 'width': 18, 'align': 'right'},
+        ],
+        'form_fields': [
+            'property_address', 'llc_name', 'buy_date', 'buy_title', 'sell_title',
+            'seller', 'lender', 'status', 'price', 'x_price', 'arv', 'lending',
+            'buyer_part', 'lender_part', 'sell_date', 'sale_price'
+        ],
+        'field_labels': {
+            'PropertyID': 'PropertyID',
+            'llc_name': 'LLCName',
+            'property_address': 'PropertyAddress',
+            'buy_date': 'BuyDate',
+            'buy_title': 'BuyTitle',
+            'sell_title': 'SellTitle',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'status': 'Status',
+            'price': 'BuyPrice',
+            'sale_price': 'SalePrice',
+            'sell_date': 'SaleDate',
+            'x_price': 'Xprice',
+            'arv': 'ARV',
+            'lending': 'Lending',
+            'buyer_part': 'BuyerPart',
+            'lender_part': 'LenderPart',
+        }
+    },
+    'buy_pending': {
+        'key': 'buy_pending',
+        'name': 'Buy Pending',
+        'columns': [
+            {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 41, 'align': 'left'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 17, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Buy Price', 'field': 'price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Lender Part', 'field': 'lender_part', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Buyer Part', 'field': 'buyer_part', 'type': 'currency', 'width': 17, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 14, 'align': 'right'},
+        ],
+        'form_fields': [
+            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'llc_name', 'price', 'lender_part', 'buyer_part', 'arv'
+        ],
+        'field_labels': {
+            'property_address': 'Property Address',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Buy Price',
+            'lender_part': 'Lender Part',
+            'buyer_part': 'Buyer Part',
+            'arv': 'ARV',
+        }
+    },
+    'ready_for_rehab': {
+        'key': 'ready_for_rehab',
+        'name': 'Ready for Rehab',
+        'columns': [
+            {'header': 'Rehab Type', 'field': 'rehab_type', 'type': 'text', 'width': 13, 'align': 'left'},
+            {'header': 'Decision Pending', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
+            {'header': 'Status', 'field': 'ready_for_rehab_status', 'type': 'text', 'width': 16, 'align': 'center'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 11, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 29, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Buy Price', 'field': 'price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Sale Date', 'field': 'sell_date', 'type': 'date', 'width': 15, 'align': 'center'},
+            {'header': 'Sale Price', 'field': 'sale_price', 'type': 'currency', 'width': 13, 'align': 'right'},
+            {'header': 'Rehab Budget', 'field': 'rehab_cost', 'type': 'currency', 'width': 15, 'align': 'right'},
+            {'header': 'Kiavi ARV', 'field': 'arv', 'type': 'arv', 'width': 11, 'align': 'right'},
+        ],
+        'form_fields': [
+            'rehab_type', 'property_address', 'ready_for_rehab_status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price',
+            'rehab_cost', 'arv'
+        ],
+        'field_labels': {
+            'rehab_type': 'Rehab Type',
+            'property_address': 'Decision Pending',
+            'ready_for_rehab_status': 'Status',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Buy Price',
+            'sell_date': 'Sale Date',
+            'sale_price': 'Sale Price',
+            'rehab_cost': 'Rehab Budget',
+            'arv': 'Kiavi ARV',
+        }
+    },
+    'rehab': {
+        'key': 'rehab',
+        'name': 'Rehab',
+        'columns': [
+            {'header': 'Crew Name', 'field': 'crew_name', 'type': 'text', 'width': 14, 'align': 'left'},
+            {'header': 'Construction In-Progress', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
+            {'header': 'Status', 'field': 'rehab_status', 'type': 'text', 'width': 18, 'align': 'center'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 11, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 12, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 12, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Buy Price', 'field': 'price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Sale Date', 'field': 'sell_date', 'type': 'date', 'width': 15, 'align': 'center'},
+            {'header': 'Sale Price', 'field': 'sale_price', 'type': 'currency', 'width': 11, 'align': 'right'},
+            {'header': 'Rehab Budget', 'field': 'rehab_cost', 'type': 'currency', 'width': 15, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 15, 'align': 'center'},
+        ],
+        'form_fields': [
+            'crew_name', 'property_address', 'rehab_status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price',
+            'rehab_cost', 'arv'
+        ],
+        'field_labels': {
+            'crew_name': 'Crew Name',
+            'property_address': 'Construction In-Progress',
+            'rehab_status': 'Status',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Buy Price',
+            'sell_date': 'Sale Date',
+            'sale_price': 'Sale Price',
+            'rehab_cost': 'Rehab Budget',
+            'arv': 'ARV',
+        }
+    },
+    'close_to_finish': {
+        'key': 'close_to_finish',
+        'name': 'Close To Finish',
+        'columns': [
+            {'header': 'Close To Finish', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 10, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 12, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Price', 'field': 'price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'List Price', 'field': 'list_price', 'type': 'currency', 'width': 15, 'align': 'right'},
+            {'header': 'Sale Date', 'field': 'sell_date', 'type': 'date', 'width': 11, 'align': 'center'},
+            {'header': 'Rehab Budget', 'field': 'rehab_cost', 'type': 'currency', 'width': 15, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 11, 'align': 'right'},
+        ],
+        'form_fields': [
+            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'llc_name', 'price', 'list_price', 'sell_date', 'rehab_cost', 'arv'
+        ],
+        'field_labels': {
+            'property_address': 'Close To Finish',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Price',
+            'list_price': 'List Price',
+            'sell_date': 'Sale Date',
+            'rehab_cost': 'Rehab Budget',
+            'arv': 'ARV',
+        }
+    },
+    'active': {
+        'key': 'active',
+        'name': 'Active',
+        'columns': [
+            {'header': 'Active', 'field': 'property_address', 'type': 'address', 'width': 43, 'align': 'left'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'center'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 12, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 12, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Buy Price', 'field': 'price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Sale Price', 'field': 'sale_price', 'type': 'currency', 'width': 13, 'align': 'right'},
+            {'header': 'Sell Date', 'field': 'sell_date', 'type': 'date', 'width': 13, 'align': 'center'},
+            {'header': 'Rehab Budget', 'field': 'rehab_cost', 'type': 'currency', 'width': 14, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 10, 'align': 'center'},
+        ],
+        'form_fields': [
+            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'llc_name', 'price', 'sale_price', 'sell_date', 'rehab_cost', 'arv'
+        ],
+        'field_labels': {
+            'property_address': 'Active',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Buy Price',
+            'sale_price': 'Sale Price',
+            'sell_date': 'Sell Date',
+            'rehab_cost': 'Rehab Budget',
+            'arv': 'ARV',
+        }
+    },
+    'sale_pending': {
+        'key': 'sale_pending',
+        'name': 'Sale Pending',
+        'columns': [
+            {'header': 'Sale Pending', 'field': 'property_address', 'type': 'address', 'width': 46, 'align': 'left'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'left'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 10, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Buy Price', 'field': 'price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Sale Price', 'field': 'sale_price', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'Sell Date', 'field': 'sell_date', 'type': 'date', 'width': 13, 'align': 'left'},
+            {'header': 'Rehab Budget', 'field': 'rehab_cost', 'type': 'currency', 'width': 15, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 12, 'align': 'right'},
+        ],
+        'form_fields': [
+            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'llc_name', 'price', 'sale_price', 'sell_date', 'rehab_cost', 'arv'
+        ],
+        'field_labels': {
+            'property_address': 'Sale Pending',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Buy Price',
+            'sale_price': 'Sale Price',
+            'sell_date': 'Sell Date',
+            'rehab_cost': 'Rehab Budget',
+            'arv': 'ARV',
+        }
+    },
+    'sold': {
+        'key': 'sold',
+        'name': 'Sold',
+        'columns': [
+            {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 44, 'align': 'left'},
+            {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'left'},
+            {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 11, 'align': 'left'},
+            {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 8, 'align': 'left'},
+            {'header': 'Lender', 'field': 'lender', 'type': 'text', 'width': 12, 'align': 'center'},
+            {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 11, 'align': 'center'},
+            {'header': 'Price', 'field': 'price', 'type': 'currency', 'width': 18, 'align': 'right'},
+            {'header': 'Sale Price', 'field': 'sale_price', 'type': 'currency', 'width': 13, 'align': 'right'},
+            {'header': 'Sell Date', 'field': 'sell_date', 'type': 'date', 'width': 12, 'align': 'left'},
+        ],
+        'form_fields': [
+            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'llc_name', 'price', 'sale_price', 'sell_date'
+        ],
+        'field_labels': {
+            'property_address': 'Property Address',
+            'buy_date': 'Buy Date',
+            'buy_title': 'Buy Title',
+            'seller': 'Seller',
+            'lender': 'Lender',
+            'llc_name': 'LLC Name',
+            'price': 'Price',
+            'sale_price': 'Sale Price',
+            'sell_date': 'Sell Date',
+        }
+    }
+}
+
+
+def get_valid_sheet_key(key):
+    """Normalize a sheet key or slug to a valid SHEET_CONFIGS key. Returns None if invalid."""
+    if not key:
+        return None
+    normalized = key.strip().lower().replace('-', '_').replace(' ', '_')
+    if normalized in SHEET_CONFIGS:
+        return normalized
+    for k in SHEET_CONFIGS:
+        if normalized == k:
+            return k
+    return None
+
+
+def normalize_sheet_key(key):
+    """Normalize a sheet key or slug to a valid SHEET_CONFIGS key. Defaults to 'portfolio'."""
+    valid = get_valid_sheet_key(key)
+    return valid if valid else 'portfolio'
+
+
+def get_sheet_config(key):
+    """Return the configuration dict for the given sheet key, falling back to 'portfolio'."""
+    normalized = normalize_sheet_key(key)
+    return SHEET_CONFIGS[normalized]
+
+
+def format_property_row(prop, sheet_config):
+    """
+    Format a Property instance into a list of cell dicts corresponding
+    exactly to the sheet's configured columns.
+    """
+    cells = []
+    for col in sheet_config['columns']:
+        f = col['field']
+        val = getattr(prop, f, None)
+        # Fallbacks for Ready for Rehab and Rehab status if dedicated column not yet set
+        if (val is None or val == '') and f == 'ready_for_rehab_status':
+            if getattr(prop, 'stage_status', None) == 'ready_for_rehab' and prop.status:
+                val = prop.status
+        elif (val is None or val == '') and f == 'rehab_status':
+            if getattr(prop, 'stage_status', None) == 'rehab' and prop.status:
+                val = prop.status
+
+        formatted = ""
+        is_null = (val is None or val == '')
+        
+        if is_null:
+            formatted = "-"
+        elif col['type'] == 'currency':
+            try:
+                formatted = f"${float(val):,.2f}"
+            except (ValueError, TypeError):
+                formatted = str(val)
+        elif col['type'] == 'arv':
+            # ARV can be '230K', or numeric
+            try:
+                numeric_val = float(str(val).replace('$', '').replace(',', '').strip())
+                formatted = f"${numeric_val:,.2f}"
+            except (ValueError, TypeError):
+                formatted = str(val)
+        elif col['type'] == 'date':
+            try:
+                formatted = val.strftime('%m/%d/%Y')
+            except Exception:
+                formatted = str(val)
+        elif col['type'] == 'id':
+            formatted = str(val)
+        else:
+            formatted = str(val)
+        
+        cells.append({
+            'header': col['header'],
+            'field': col['field'],
+            'type': col['type'],
+            'value': formatted,
+            'raw_value': val,
+            'is_null': is_null,
+            'width': col.get('width', 15),
+            'align': col.get('align', 'left'),
+            'is_address': (col['type'] == 'address'),
+        })
+    return {
+        'PropertyID': prop.PropertyID,
+        'sno': prop.PropertyID,
+        'pk': prop.pk,
+        'prop': prop,
+        'is_deleted': prop.is_deleted,
+        'cells': cells,
+    }

@@ -91,3 +91,130 @@ body {
     zoom: 0.9;
 }
 
+/* 8-Sheet Dashboard Navigation Bar */
+.sheet-nav-container {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e9ecef;
+}
+
+.sheet-nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.sheet-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #495057;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.sheet-nav-btn:hover {
+    background-color: #f8f9fa;
+    color: #0d6efd;
+    border-color: #0d6efd;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+}
+
+.sheet-nav-btn.active {
+    background-color: #0d6efd;
+    color: #ffffff;
+    border-color: #0d6efd;
+    box-shadow: 0 3px 8px rgba(13, 110, 253, 0.35);
+}
+
+.sheet-nav-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.22rem 0.55rem;
+    border-radius: 20px;
+    letter-spacing: 0.02rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.sheet-nav-btn.active .sheet-nav-badge {
+    background-color: #ffffff !important;
+    color: #0d6efd !important;
+}
+
+.sheet-nav-btn:not(.active) .sheet-nav-badge {
+    background-color: #e9ecef !important;
+    color: #6c757d !important;
+}
+
+.sheet-nav-btn:not(.active):hover .sheet-nav-badge {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+}
+
+/* Dedicated Actions Column Styling */
+.table-spreadsheet thead th.action-header,
+.table-spreadsheet tbody td.action-cell {
+    position: sticky;
+    right: 0;
+    background-color: #ffffff;
+    z-index: 5;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    padding: 6px 10px;
+}
+
+.table-spreadsheet thead th.action-header {
+    background-color: #212529;
+    color: #ffffff;
+    z-index: 15;
+}
+
+.table-spreadsheet tbody tr:nth-of-type(even) td.action-cell {
+    background-color: #fdfdfd;
+}
+
+.table-spreadsheet tbody tr:hover td.action-cell {
+    background-color: #f1f3f5 !important;
+}
+
+.btn-action-edit {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-action-delete {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease-in-out;
+}
+
+

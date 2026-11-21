@@ -3,6 +3,8 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
+from django.db.models import Q
+from django.utils.http import url_has_allowed_host_and_scheme
 from .models import User
 from .forms import UserCreationForm, UserEditForm
 
@@ -15,7 +17,9 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            next_url = request.GET.get('next', 'dashboard')
+            next_url = request.GET.get('next') or request.POST.get('next') or 'dashboard'
+            if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                next_url = 'dashboard'
             return redirect(next_url)
     else:
         form = AuthenticationForm()
@@ -37,10 +41,10 @@ def manage_users_view(request):
     users_list = User.objects.all()
     if q:
         users_list = users_list.filter(
-            User.objects.filter(username__icontains=q) |
-            User.objects.filter(email__icontains=q) |
-            User.objects.filter(first_name__icontains=q) |
-            User.objects.filter(last_name__icontains=q)
+            Q(username__icontains=q) |
+            Q(email__icontains=q) |
+            Q(first_name__icontains=q) |
+            Q(last_name__icontains=q)
         ).distinct()
         
     return render(request, 'accounts/manage_users.html', {'users_list': users_list, 'q': q})
@@ -51,8 +55,8 @@ def user_create_view(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "User created successfully.")
+            user = form.save()
+            messages.success(request, f"User '{user.username}' created successfully.")
             return redirect('manage_users')
     else:
         form = UserCreationForm()
@@ -63,17 +67,18 @@ def user_create_view(request):
 def user_edit_view(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     if request.method == 'POST':
-        form = UserEditForm(request.POST, instance=target_user)
+        form = UserEditForm(request.POST, instance=target_user, current_user=request.user)
         if form.is_valid():
-            # Guard to prevent demoting oneself
-            if target_user == request.user and not form.cleaned_data.get('is_admin', False):
+            # Guard to prevent demoting oneself if explicitly attempted
+            is_admin_value = form.cleaned_data.get('is_admin')
+            if target_user == request.user and not is_admin_value:
                 messages.error(request, "You cannot revoke your own administrator privileges.")
                 return redirect('manage_users')
             form.save()
-            messages.success(request, "User details updated successfully.")
+            messages.success(request, f"User details for '{target_user.username}' updated successfully.")
             return redirect('manage_users')
     else:
-        form = UserEditForm(instance=target_user)
+        form = UserEditForm(instance=target_user, current_user=request.user)
     return render(request, 'accounts/user_form.html', {'form': form, 'is_edit': True, 'target_user': target_user})
 
 @login_required
@@ -84,8 +89,9 @@ def user_delete_view(request, pk):
         if target_user == request.user:
             messages.error(request, "You cannot delete your own admin account.")
         else:
+            username = target_user.username
             target_user.delete()
-            messages.success(request, f"User {target_user.username} deleted.")
+            messages.success(request, f"User '{username}' deleted.")
     return redirect('manage_users')
 
 @login_required
@@ -131,6 +137,3 @@ def user_reset_password_view(request, pk):
             messages.success(request, f"Password reset successfully for {target_user.username}.")
             return redirect('manage_users')
     return render(request, 'accounts/reset_password.html', {'target_user': target_user})
-
-
-

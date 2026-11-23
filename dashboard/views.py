@@ -11,6 +11,19 @@ from properties.sheet_config import (
     format_property_row
 )
 
+# Mapping between sheet keys and existing Status column values in REAL_ESTATE_PORTFOLIO
+SHEET_STATUS_MAP = {
+    'portfolio': None,  # Full portfolio contains all records
+    'buy_pending': ['Buy Pending'],
+    'ready_for_rehab': ['ReadyToRehab', 'Ready for Rehab'],
+    'rehab': ['Rehab'],
+    'close_to_finish': ['CloseToFinish', 'Close to Finish'],
+    'active': ['Active', 'ASIS Active'],
+    'sale_pending': ['Sale Pending', 'ASIS Pending'],
+    'sold': ['Sold'],
+}
+
+
 @login_required
 def dashboard_view(request):
     # 8-Sheet selection (defaults to 'portfolio')
@@ -34,66 +47,67 @@ def dashboard_view(request):
         status_filter = 'active'
         queryset = Property.objects.filter(is_deleted=False)
 
-    # Filter by sheet stage - each sheet displays strictly its own data records independently
-    queryset = queryset.filter(stage_status=current_sheet)
+    # Filter by sheet stage using existing status column mapping
+    target_statuses = SHEET_STATUS_MAP.get(current_sheet)
+    if target_statuses is not None:
+        queryset = queryset.filter(status__in=target_statuses)
 
-    # Apply search filters
+    # Apply search filters using existing Property model fields
     if q_llc:
         queryset = queryset.filter(llc_name__icontains=q_llc)
     if q_addr:
         queryset = queryset.filter(property_address__icontains=q_addr)
-    if q_crew:
-        queryset = queryset.filter(crew_name__icontains=q_crew)
     if q_general:
         queryset = queryset.filter(
             Q(llc_name__icontains=q_general) |
             Q(property_address__icontains=q_general) |
-            Q(crew_name__icontains=q_general) |
             Q(seller__icontains=q_general) |
             Q(lender__icontains=q_general) |
             Q(buy_title__icontains=q_general) |
             Q(sell_title__icontains=q_general) |
-            Q(rehab_type__icontains=q_general) |
-            Q(status__icontains=q_general) |
-            Q(ready_for_rehab_status__icontains=q_general) |
-            Q(rehab_status__icontains=q_general)
+            Q(status__icontains=q_general)
         ).distinct()
 
-    # Determine allowed sorting fields
-    allowed_sort_fields = ['PropertyID', '-PropertyID', 'sno', '-sno', 'id', '-id']
-    for col in sheet_config['columns']:
-        f = col['field']
-        allowed_sort_fields.extend([f, f"-{f}"])
-
-    if sort_param not in allowed_sort_fields:
-        sort_param = 'PropertyID'
-
+    # Determine allowed sorting fields based on existing model fields
+    valid_model_field_names = {f.name for f in Property._meta.get_fields()}
     effective_sort = sort_param
     if effective_sort in ['sno', 'id']:
         effective_sort = 'PropertyID'
     elif effective_sort in ['-sno', '-id']:
         effective_sort = '-PropertyID'
 
+    sort_field_clean = effective_sort.lstrip('-')
+    if sort_field_clean not in valid_model_field_names:
+        effective_sort = 'PropertyID'
+        sort_param = 'PropertyID'
+
     if effective_sort.lstrip('-') != 'PropertyID':
         queryset = queryset.order_by(effective_sort, 'PropertyID')
     else:
         queryset = queryset.order_by(effective_sort)
-
-    queryset = queryset.select_related('updated_by')
 
     # Paginate (25 properties per page for easier viewing)
     paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
+    # Ensure in-memory is_deleted flag is present for format_property_row compatibility
+    for p in page_obj:
+        if not hasattr(p, 'is_deleted'):
+            p.is_deleted = False
+
     # Format property rows for exact sheet layout
     formatted_rows = [format_property_row(p, sheet_config) for p in page_obj]
 
-    # Dynamic counts for all 8 Excel sheets independently
+    # Dynamic counts for all 8 Excel sheets independently (excluding soft-deleted properties)
     active_props = Property.objects.filter(is_deleted=False)
     sheet_counts = {}
     for k in SHEET_KEYS:
-        sheet_counts[k] = active_props.filter(stage_status=k).count()
+        mapped_statuses = SHEET_STATUS_MAP.get(k)
+        if mapped_statuses is None:
+            sheet_counts[k] = active_props.count()
+        else:
+            sheet_counts[k] = active_props.filter(status__in=mapped_statuses).count()
     total_active_properties = active_props.count()
 
     # Build navigation items for the 8 sheets

@@ -6,23 +6,15 @@ class PropertyForm(forms.ModelForm):
     class Meta:
         model = Property
         fields = [
-            'llc_name', 'property_address', 'stage_status', 'in_portfolio', 'status',
-            'ready_for_rehab_status', 'rehab_status',
-            'crew_name', 'rehab_type', 'buy_date', 'buy_title', 'seller',
+            'llc_name', 'property_address', 'status',
+            'buy_date', 'buy_title', 'seller',
             'price', 'lender', 'lender_part', 'buyer_part', 'lending',
-            'rehab_cost', 'arv', 'sell_title', 'list_price', 'sale_price',
-            'sell_date', 'notes'
+            'arv', 'sell_title', 'sale_price', 'sell_date', 'x_price'
         ]
         widgets = {
             'llc_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter LLC Name'}),
             'property_address': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Enter Property Address', 'rows': 3}),
-            'stage_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter stage (e.g. portfolio, rehab, etc.)'}),
-            'in_portfolio': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
-            'ready_for_rehab_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter ready for rehab status'}),
-            'rehab_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter rehab status'}),
-            'crew_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Crew/Contractor Name'}),
-            'rehab_type': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Touchups, Full Rehab, ASIS'}),
             'buy_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'buy_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Buy Title Status'}),
             'seller': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Seller Name'}),
@@ -31,13 +23,11 @@ class PropertyForm(forms.ModelForm):
             'lender_part': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'buyer_part': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'lending': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
-            'rehab_cost': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'arv': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sell_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Sell Title Status'}),
-            'list_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sale_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sell_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
-            'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Internal notes, special terms, etc.'}),
+            'x_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
         }
 
     def clean_price(self):
@@ -45,12 +35,6 @@ class PropertyForm(forms.ModelForm):
         if price is not None and price < 0:
             raise forms.ValidationError("Price cannot be negative.")
         return price
-
-    def clean_rehab_cost(self):
-        cost = self.cleaned_data.get('rehab_cost')
-        if cost is not None and cost < 0:
-            raise forms.ValidationError("Rehab cost cannot be negative.")
-        return cost
 
     def clean_sale_price(self):
         sale_price = self.cleaned_data.get('sale_price')
@@ -197,58 +181,26 @@ class BuyPendingPropertyForm(BaseSheetPropertyForm):
 
 class ReadyForRehabPropertyForm(BaseSheetPropertyForm):
     sheet_key = 'ready_for_rehab'
-    ready_for_rehab_status = forms.CharField(
-        max_length=100,
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
-        label='Status'
-    )
 
     class Meta:
         model = Property
         fields = [
-            'rehab_type', 'property_address', 'ready_for_rehab_status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price',
-            'rehab_cost', 'arv'
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
         ]
-        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k != 'ready_for_rehab_status'}
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and not self.initial.get('ready_for_rehab_status'):
-            val = getattr(self.instance, 'ready_for_rehab_status', None)
-            if not val and getattr(self.instance, 'stage_status', None) == 'ready_for_rehab':
-                val = getattr(self.instance, 'status', None)
-            if val:
-                self.initial['ready_for_rehab_status'] = val
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
 
 class RehabPropertyForm(BaseSheetPropertyForm):
     sheet_key = 'rehab'
-    rehab_status = forms.CharField(
-        max_length=100,
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
-        label='Status'
-    )
 
     class Meta:
         model = Property
         fields = [
-            'crew_name', 'property_address', 'rehab_status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price',
-            'rehab_cost', 'arv'
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
         ]
-        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k != 'rehab_status'}
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and not self.initial.get('rehab_status'):
-            val = getattr(self.instance, 'rehab_status', None)
-            if not val and getattr(self.instance, 'stage_status', None) == 'rehab':
-                val = getattr(self.instance, 'status', None)
-            if val:
-                self.initial['rehab_status'] = val
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
 
 class CloseToFinishPropertyForm(BaseSheetPropertyForm):
@@ -257,9 +209,9 @@ class CloseToFinishPropertyForm(BaseSheetPropertyForm):
         model = Property
         fields = [
             'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'list_price', 'sell_date', 'rehab_cost', 'arv'
+            'llc_name', 'price', 'sell_date', 'arv'
         ]
-        widgets = {k: STANDARD_WIDGETS[k] for k in fields}
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
 
 class ActivePropertyForm(BaseSheetPropertyForm):
@@ -268,9 +220,9 @@ class ActivePropertyForm(BaseSheetPropertyForm):
         model = Property
         fields = [
             'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'rehab_cost', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ]
-        widgets = {k: STANDARD_WIDGETS[k] for k in fields}
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
 
 class SalePendingPropertyForm(BaseSheetPropertyForm):
@@ -279,9 +231,9 @@ class SalePendingPropertyForm(BaseSheetPropertyForm):
         model = Property
         fields = [
             'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'rehab_cost', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ]
-        widgets = {k: STANDARD_WIDGETS[k] for k in fields}
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
 
 class SoldPropertyForm(BaseSheetPropertyForm):

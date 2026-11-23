@@ -9,6 +9,12 @@ venv/
 env/
 ENV/
 
+# Environment variables
+.env
+.env.local
+.env.*
+!.env.example
+
 # Django stuff
 *.log
 local_settings.py

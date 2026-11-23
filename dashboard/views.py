@@ -14,13 +14,13 @@ from properties.sheet_config import (
 # Mapping between sheet keys and existing Status column values in REAL_ESTATE_PORTFOLIO
 SHEET_STATUS_MAP = {
     'portfolio': None,  # Full portfolio contains all records
-    'buy_pending': ['Buy Pending'],
-    'ready_for_rehab': ['ReadyToRehab', 'Ready for Rehab'],
-    'rehab': ['Rehab'],
-    'close_to_finish': ['CloseToFinish', 'Close to Finish'],
-    'active': ['Active', 'ASIS Active'],
-    'sale_pending': ['Sale Pending', 'ASIS Pending'],
-    'sold': ['Sold'],
+    'buy_pending': ['Buy Pending', 'buy pending', 'buy_pending'],
+    'ready_for_rehab': ['ReadyToRehab', 'Ready for Rehab', 'Ready to Rehab', 'ready_for_rehab'],
+    'rehab': ['Rehab', 'rehab'],
+    'close_to_finish': ['CloseToFinish', 'Close to Finish', 'Close To Finish', 'close_to_finish'],
+    'active': ['Active', 'ASIS Active', 'active', 'asis active'],
+    'sale_pending': ['Sale Pending', 'ASIS Pending', 'sale pending', 'asis pending', 'sale_pending'],
+    'sold': ['Sold', 'sold'],
 }
 
 

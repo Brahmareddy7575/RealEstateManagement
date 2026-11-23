@@ -16,6 +16,18 @@ from .forms import (
 from .sheet_config import get_valid_sheet_key, get_sheet_config, SHEET_CONFIGS
 
 
+# Mapping from sheet key to default database Status value
+SHEET_DEFAULT_STATUS = {
+    'buy_pending': 'Buy Pending',
+    'ready_for_rehab': 'ReadyToRehab',
+    'rehab': 'Rehab',
+    'close_to_finish': 'CloseToFinish',
+    'active': 'Active',
+    'sale_pending': 'Sale Pending',
+    'sold': 'Sold',
+}
+
+
 # ==============================================================================
 # Sheet-Specific CRUD Views (7 Sheets)
 # ==============================================================================
@@ -24,22 +36,28 @@ from .sheet_config import get_valid_sheet_key, get_sheet_config, SHEET_CONFIGS
 def sheet_property_add_view(request, sheet):
     """
     Open an Add form containing only the fields belonging to the selected Excel sheet.
-    Uses existing Property model fields.
+    Automatically assigns the property's Status to match the sheet so that the data
+    is saved and visible in BOTH the respected sheet table and the Portfolio table.
     """
     norm_sheet = get_valid_sheet_key(sheet)
     if not norm_sheet:
         raise Http404("Sheet not found")
     config = get_sheet_config(norm_sheet)
     FormClass = get_sheet_property_form_class(norm_sheet)
+    default_status = SHEET_DEFAULT_STATUS.get(norm_sheet)
 
     if request.method == 'POST':
         form = FormClass(request.POST)
         if form.is_valid():
-            property_obj = form.save()
-            messages.success(request, f"Property #{property_obj.PropertyID} created successfully in '{config['name']}'.")
+            property_obj = form.save(commit=False)
+            if default_status and (not property_obj.status or norm_sheet != 'portfolio'):
+                property_obj.status = default_status
+            property_obj.save()
+            messages.success(request, f"Property #{property_obj.PropertyID} created successfully in '{config['name']}' and Portfolio.")
             return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
     else:
-        form = FormClass()
+        initial = {'status': default_status} if default_status else {}
+        form = FormClass(initial=initial)
 
     context = {
         'form': form,
@@ -64,6 +82,7 @@ def sheet_property_change_view(request, sheet, pk):
     config = get_sheet_config(norm_sheet)
     property_obj = get_object_or_404(Property, pk=pk)
     FormClass = get_sheet_property_form_class(norm_sheet)
+    default_status = SHEET_DEFAULT_STATUS.get(norm_sheet)
 
     if getattr(property_obj, 'is_deleted', False) and request.method == 'POST':
         messages.warning(request, "This property is soft-deleted. Please restore it before modifying.")
@@ -72,7 +91,10 @@ def sheet_property_change_view(request, sheet, pk):
     if request.method == 'POST':
         form = FormClass(request.POST, instance=property_obj)
         if form.is_valid():
-            updated_prop = form.save()
+            updated_prop = form.save(commit=False)
+            if default_status and not updated_prop.status and norm_sheet != 'portfolio':
+                updated_prop.status = default_status
+            updated_prop.save()
             messages.success(request, f"Property #{updated_prop.PropertyID} ({config['name']}) updated successfully.")
             return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
     else:
@@ -125,7 +147,8 @@ def property_add_view(request):
             messages.success(request, f"Property #{property_obj.PropertyID} created successfully.")
             return redirect('dashboard')
     else:
-        initial_status = request.GET.get('status') or request.GET.get('stage')
+        stage = request.GET.get('stage')
+        initial_status = request.GET.get('status') or (SHEET_DEFAULT_STATUS.get(stage, stage) if stage else '')
         initial = {'status': initial_status} if initial_status else {}
         form = PropertyForm(initial=initial)
     return render(request, 'properties/form.html', {'form': form, 'is_edit': False})

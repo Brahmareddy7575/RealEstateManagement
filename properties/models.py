@@ -7,47 +7,28 @@ class Property(models.Model):
     
     # Columns from SQL REAL_ESTATE_PORTFOLIO definition
     llc_name = models.CharField(max_length=100, null=True, blank=True, db_column='LLCName', verbose_name="LLC Name")
-    property_address = models.CharField(max_length=255, null=True, blank=True, db_column='PropertyAddress', verbose_name="Property Address")
-    buy_date = models.DateTimeField(null=True, blank=True, db_column='BuyDate', verbose_name="Buy Date")
-    buy_title = models.CharField(max_length=50, null=True, blank=True, db_column='BuyTitle', verbose_name="Buy Title")
-    sell_title = models.CharField(max_length=50, null=True, blank=True, db_column='SellTitle', verbose_name="Sell Title")
+    property_address = models.CharField(max_length=200, null=True, blank=True, db_column='PropertyAddress', verbose_name="Property Address")
+    buy_date = models.DateField(null=True, blank=True, db_column='BuyDate', verbose_name="Buy Date")
+    buy_title = models.CharField(max_length=20, null=True, blank=True, db_column='BuyTitle', verbose_name="Buy Title")
+    sell_title = models.CharField(max_length=20, null=True, blank=True, db_column='SellTitle', verbose_name="Sell Title")
     seller = models.CharField(max_length=50, null=True, blank=True, db_column='Seller', verbose_name="Seller")
     lender = models.CharField(max_length=50, null=True, blank=True, db_column='Lender', verbose_name="Lender")
-    status = models.CharField(max_length=50, null=True, blank=True, db_column='Status', verbose_name="Status")
+    status = models.CharField(max_length=20, null=True, blank=True, db_column='Status', verbose_name="Status")
     price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='BuyPrice', verbose_name="Buy Price / Price")
     x_price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='XPrice', verbose_name="X Price")
-    arv = models.CharField(max_length=50, null=True, blank=True, db_column='ARV', verbose_name="ARV")
+    arv = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='ARV', verbose_name="ARV")
     lending = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='Lending', verbose_name="Lending")
     buyer_part = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='BuyerPart', verbose_name="Buyer Part")
     lender_part = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='LenderPart', verbose_name="Lender Part")
 
-    # Additional columns for other Excel sheets
-    rehab_type = models.CharField(max_length=100, null=True, blank=True, db_column='RehabType', verbose_name="Rehab Type")
-    ready_for_rehab_status = models.CharField(max_length=100, null=True, blank=True, db_column='ReadyForRehabStatus', verbose_name="Ready for Rehab Status")
-    crew_name = models.CharField(max_length=100, null=True, blank=True, db_column='CrewName', verbose_name="Crew Name")
-    rehab_status = models.CharField(max_length=100, null=True, blank=True, db_column='RehabStatus', verbose_name="Rehab Status")
-    rehab_cost = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='RehabBudget', verbose_name="Rehab Cost / Budget")
-    sell_date = models.DateTimeField(null=True, blank=True, db_column='SaleDate', verbose_name="Sell Date / Sale Date")
     sale_price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='SalePrice', verbose_name="Sale Price")
-    list_price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='ListPrice', verbose_name="List Price")
-
-    # Tracking & metadata fields
-    stage_status = models.CharField(max_length=50, null=True, blank=True, db_index=True, verbose_name="Stage Status")
-    in_portfolio = models.BooleanField(default=False, verbose_name="In Portfolio")
-    notes = models.TextField(null=True, blank=True, verbose_name="Notes")
-    is_deleted = models.BooleanField(default=False, verbose_name="Is Deleted")
-    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='updated_properties', verbose_name="Modified By")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    sell_date = models.DateField(null=True, blank=True, db_column='SellDate', verbose_name="Sell Date / Sale Date")
+    is_deleted = models.BooleanField(default=False, db_column='is_deleted', verbose_name="Is Deleted")
 
     class Meta:
         db_table = 'REAL_ESTATE_PORTFOLIO'
         verbose_name = 'Property'
         verbose_name_plural = 'Properties'
-        indexes = [
-            models.Index(fields=['stage_status']),
-            models.Index(fields=['is_deleted']),
-        ]
 
     # Backward compatibility properties
     @property
@@ -73,14 +54,6 @@ class Property(models.Model):
     @buy_price.setter
     def buy_price(self, value):
         self.price = value
-
-    @property
-    def rehab_budget(self):
-        return self.rehab_cost
-
-    @rehab_budget.setter
-    def rehab_budget(self, value):
-        self.rehab_cost = value
 
     @property
     def sale_date(self):

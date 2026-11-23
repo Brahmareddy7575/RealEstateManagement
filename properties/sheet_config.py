@@ -100,7 +100,7 @@ SHEET_CONFIGS = {
         'columns': [
             {'header': 'Rehab Type', 'field': 'rehab_type', 'type': 'text', 'width': 13, 'align': 'left'},
             {'header': 'Decision Pending', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
-            {'header': 'Status', 'field': 'ready_for_rehab_status', 'type': 'text', 'width': 16, 'align': 'center'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 11, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 29, 'align': 'left'},
@@ -113,13 +113,13 @@ SHEET_CONFIGS = {
             {'header': 'Kiavi ARV', 'field': 'arv', 'type': 'arv', 'width': 11, 'align': 'right'},
         ],
         'form_fields': [
-            'rehab_type', 'property_address', 'ready_for_rehab_status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price',
-            'rehab_cost', 'arv'
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
         ],
         'field_labels': {
             'rehab_type': 'Rehab Type',
             'property_address': 'Decision Pending',
+            'status': 'Status',
             'ready_for_rehab_status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
@@ -139,7 +139,7 @@ SHEET_CONFIGS = {
         'columns': [
             {'header': 'Crew Name', 'field': 'crew_name', 'type': 'text', 'width': 14, 'align': 'left'},
             {'header': 'Construction In-Progress', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
-            {'header': 'Status', 'field': 'rehab_status', 'type': 'text', 'width': 18, 'align': 'center'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 18, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 11, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 12, 'align': 'left'},
@@ -152,13 +152,13 @@ SHEET_CONFIGS = {
             {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 15, 'align': 'center'},
         ],
         'form_fields': [
-            'crew_name', 'property_address', 'rehab_status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price',
-            'rehab_cost', 'arv'
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
         ],
         'field_labels': {
             'crew_name': 'Crew Name',
             'property_address': 'Construction In-Progress',
+            'status': 'Status',
             'rehab_status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
@@ -190,7 +190,7 @@ SHEET_CONFIGS = {
         ],
         'form_fields': [
             'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'list_price', 'sell_date', 'rehab_cost', 'arv'
+            'llc_name', 'price', 'sell_date', 'arv'
         ],
         'field_labels': {
             'property_address': 'Close To Finish',
@@ -224,7 +224,7 @@ SHEET_CONFIGS = {
         ],
         'form_fields': [
             'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'rehab_cost', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ],
         'field_labels': {
             'property_address': 'Active',
@@ -258,7 +258,7 @@ SHEET_CONFIGS = {
         ],
         'form_fields': [
             'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'rehab_cost', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ],
         'field_labels': {
             'property_address': 'Sale Pending',
@@ -336,18 +336,16 @@ def format_property_row(prop, sheet_config):
     """
     Format a Property instance into a list of cell dicts corresponding
     exactly to the sheet's configured columns.
+    Gracefully handles missing or unmapped model fields without crashing.
     """
     cells = []
     for col in sheet_config['columns']:
         f = col['field']
         val = getattr(prop, f, None)
-        # Fallbacks for Ready for Rehab and Rehab status if dedicated column not yet set
-        if (val is None or val == '') and f == 'ready_for_rehab_status':
-            if getattr(prop, 'stage_status', None) == 'ready_for_rehab' and prop.status:
-                val = prop.status
-        elif (val is None or val == '') and f == 'rehab_status':
-            if getattr(prop, 'stage_status', None) == 'rehab' and prop.status:
-                val = prop.status
+
+        # Fallback for status if field is legacy ready_for_rehab_status or rehab_status
+        if (val is None or val == '') and f in ('ready_for_rehab_status', 'rehab_status'):
+            val = getattr(prop, 'status', None)
 
         formatted = ""
         is_null = (val is None or val == '')
@@ -388,10 +386,10 @@ def format_property_row(prop, sheet_config):
             'is_address': (col['type'] == 'address'),
         })
     return {
-        'PropertyID': prop.PropertyID,
-        'sno': prop.PropertyID,
-        'pk': prop.pk,
+        'PropertyID': getattr(prop, 'PropertyID', getattr(prop, 'pk', None)),
+        'sno': getattr(prop, 'PropertyID', getattr(prop, 'pk', None)),
+        'pk': getattr(prop, 'pk', getattr(prop, 'PropertyID', None)),
         'prop': prop,
-        'is_deleted': prop.is_deleted,
+        'is_deleted': getattr(prop, 'is_deleted', False),
         'cells': cells,
     }

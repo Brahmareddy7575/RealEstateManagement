@@ -426,3 +426,102 @@ class StatusColumnTests(TestCase):
         form = form_class(instance=retrieved)
         choice_keys = [c[0] for c in form.fields['status'].choices]
         self.assertIn('ReadyToRehab', choice_keys)
+
+
+class AsisSheetsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='asistester', password='password123')
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def test_asis_active_and_pending_in_sheet_keys(self):
+        """Verify ASIS Active and ASIS Pending exist in SHEET_KEYS at positions 9 and 10."""
+        self.assertIn('asis_active', SHEET_KEYS)
+        self.assertIn('asis_pending', SHEET_KEYS)
+        self.assertEqual(SHEET_KEYS[8], 'asis_active')
+        self.assertEqual(SHEET_KEYS[9], 'asis_pending')
+
+    def test_asis_active_and_pending_navigation_rendered(self):
+        """Verify that both ASIS Active and ASIS Pending are rendered in the navigation bar."""
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'ASIS Active')
+        self.assertContains(resp, 'ASIS Pending')
+
+    def test_asis_active_filters_only_asis_active_records(self):
+        """Verify ASIS Active filters only ASIS Active properties and excludes Active."""
+        p_asis = Property.objects.create(
+            property_address='101 ASIS Active Way',
+            status='ASIS Active',
+            price=250000.00,
+        )
+        p_active = Property.objects.create(
+            property_address='202 Regular Active St',
+            status='Active',
+            price=300000.00,
+        )
+
+        resp_asis = self.client.get(reverse('dashboard') + '?sheet=asis_active')
+        self.assertEqual(resp_asis.status_code, 200)
+        self.assertContains(resp_asis, '101 ASIS Active Way')
+        self.assertNotContains(resp_asis, '202 Regular Active St')
+
+        resp_active = self.client.get(reverse('dashboard') + '?sheet=active')
+        self.assertEqual(resp_active.status_code, 200)
+        self.assertContains(resp_active, '202 Regular Active St')
+        self.assertNotContains(resp_active, '101 ASIS Active Way')
+
+    def test_asis_pending_filters_only_asis_pending_records(self):
+        """Verify ASIS Pending filters only ASIS Pending properties and excludes Sale Pending."""
+        p_asis_pending = Property.objects.create(
+            property_address='303 ASIS Pending Ave',
+            status='ASIS Pending',
+            price=180000.00,
+        )
+        p_sale_pending = Property.objects.create(
+            property_address='404 Regular Sale Pending Rd',
+            status='Sale Pending',
+            price=190000.00,
+        )
+
+        resp_asis = self.client.get(reverse('dashboard') + '?sheet=asis_pending')
+        self.assertEqual(resp_asis.status_code, 200)
+        self.assertContains(resp_asis, '303 ASIS Pending Ave')
+        self.assertNotContains(resp_asis, '404 Regular Sale Pending Rd')
+
+        resp_sale = self.client.get(reverse('dashboard') + '?sheet=sale_pending')
+        self.assertEqual(resp_sale.status_code, 200)
+        self.assertContains(resp_sale, '404 Regular Sale Pending Rd')
+        self.assertNotContains(resp_sale, '303 ASIS Pending Ave')
+
+    def test_portfolio_contains_all_properties_including_asis(self):
+        """Verify Portfolio sheet displays all properties including ASIS categories."""
+        Property.objects.create(property_address='501 ASIS Port Active', status='ASIS Active')
+        Property.objects.create(property_address='502 ASIS Port Pending', status='ASIS Pending')
+        Property.objects.create(property_address='503 Port Sold', status='Sold')
+
+        resp = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '501 ASIS Port Active')
+        self.assertContains(resp, '502 ASIS Port Pending')
+        self.assertContains(resp, '503 Port Sold')
+
+    def test_asis_add_property_view(self):
+        """Verify creating a property from the ASIS Active and ASIS Pending add views."""
+        resp_act = self.client.post(reverse('sheet_property_add', kwargs={'sheet': 'asis_active'}), {
+            'property_address': '601 Created ASIS Active',
+            'status': 'ASIS Active',
+            'llc_name': 'ASIS Active LLC',
+        })
+        self.assertEqual(resp_act.status_code, 302)
+        prop_act = Property.objects.get(property_address='601 Created ASIS Active')
+        self.assertEqual(prop_act.status, 'ASIS Active')
+
+        resp_pen = self.client.post(reverse('sheet_property_add', kwargs={'sheet': 'asis_pending'}), {
+            'property_address': '602 Created ASIS Pending',
+            'status': 'ASIS Pending',
+            'llc_name': 'ASIS Pending LLC',
+        })
+        self.assertEqual(resp_pen.status_code, 302)
+        prop_pen = Property.objects.get(property_address='602 Created ASIS Pending')
+        self.assertEqual(prop_pen.status, 'ASIS Pending')

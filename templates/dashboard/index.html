@@ -147,7 +147,7 @@
                                             <form method="post"
                                                   action="{% url 'sheet_property_delete' current_sheet row.pk %}"
                                                   class="d-inline"
-                                                  onsubmit="return confirm('Are you sure you want to delete Property #{{ row.PropertyID }} ({{ row.prop.property_address|default:'No address'|escapejs }})? This record will be safely soft-deleted.');">
+                                                  onsubmit="return confirm('Are you sure you want to delete Property #{{ row.PropertyID }} ({{ row.prop.property_address|default:'No address'|escapejs }})? This will permanently delete this record from the database.');">
                                                 {% csrf_token %}
                                                 <button type="submit"
                                                         class="btn btn-outline-danger btn-sm btn-action-delete"

@@ -116,18 +116,18 @@ def sheet_property_change_view(request, sheet, pk):
 @require_POST
 def sheet_property_delete_view(request, sheet, pk):
     """
-    Soft-delete the property record from the sheet view and redirect back to the sheet.
+    Hard-delete the property record from the database and cascade to related child records.
     """
     norm_sheet = get_valid_sheet_key(sheet)
     if not norm_sheet:
         raise Http404("Sheet not found")
     property_obj = get_object_or_404(Property, pk=pk)
+    prop_id = property_obj.PropertyID
     try:
-        property_obj.is_deleted = True
-        property_obj.save(update_fields=['is_deleted'])
-        messages.success(request, f"Property #{property_obj.PropertyID} was successfully deleted.")
+        property_obj.delete()
+        messages.success(request, f"Property #{prop_id} was successfully deleted from the database.")
     except Exception as e:
-        messages.error(request, f"Failed to delete Property #{property_obj.PropertyID}: {e}")
+        messages.error(request, f"Failed to delete Property #{prop_id}: {e}")
     return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
 
 
@@ -209,15 +209,15 @@ def property_edit_view(request, pk):
 @require_POST
 def property_delete_view(request, pk):
     """
-    Handle generic property deletion request (soft-delete).
+    Handle generic property deletion request (hard-delete from database).
     """
     property_obj = get_object_or_404(Property, pk=pk)
+    prop_id = property_obj.PropertyID
     try:
-        property_obj.is_deleted = True
-        property_obj.save(update_fields=['is_deleted'])
-        messages.success(request, f"Property #{property_obj.PropertyID} was successfully deleted.")
+        property_obj.delete()
+        messages.success(request, f"Property #{prop_id} was successfully deleted from the database.")
     except Exception as e:
-        messages.error(request, f"Failed to delete Property #{property_obj.PropertyID}: {e}")
+        messages.error(request, f"Failed to delete Property #{prop_id}: {e}")
     return redirect('dashboard')
 
 

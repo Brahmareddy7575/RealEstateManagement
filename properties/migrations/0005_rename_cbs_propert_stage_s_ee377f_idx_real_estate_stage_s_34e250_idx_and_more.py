@@ -7,21 +7,36 @@ def safe_index_step(apps, schema_editor):
     connection = schema_editor.connection
     with connection.cursor() as cursor:
         if connection.vendor == 'sqlite':
-            cursor.execute("CREATE INDEX IF NOT EXISTS REAL_ESTATE_stage_s_34e250_idx ON REAL_ESTATE_PORTFOLIO(stage_status);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS REAL_ESTATE_is_dele_957f56_idx ON REAL_ESTATE_PORTFOLIO(is_deleted);")
+            cursor.execute("PRAGMA table_info(REAL_ESTATE_PORTFOLIO);")
+            cols = [c[1] for c in cursor.fetchall()]
+            if 'stage_status' in cols:
+                cursor.execute("CREATE INDEX IF NOT EXISTS REAL_ESTATE_stage_s_34e250_idx ON REAL_ESTATE_PORTFOLIO(stage_status);")
+            if 'is_deleted' in cols:
+                cursor.execute("CREATE INDEX IF NOT EXISTS REAL_ESTATE_is_dele_957f56_idx ON REAL_ESTATE_PORTFOLIO(is_deleted);")
         elif connection.vendor == 'mysql':
             cursor.execute("""
-                SELECT COUNT(1) FROM information_schema.statistics 
-                WHERE table_schema = DATABASE() AND table_name = 'REAL_ESTATE_PORTFOLIO' AND index_name = 'REAL_ESTATE_stage_s_34e250_idx';
+                SELECT COUNT(1) FROM information_schema.COLUMNS 
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'REAL_ESTATE_PORTFOLIO' AND COLUMN_NAME = 'stage_status';
             """)
-            if cursor.fetchone()[0] == 0:
-                cursor.execute("CREATE INDEX `REAL_ESTATE_stage_s_34e250_idx` ON `REAL_ESTATE_PORTFOLIO`(`stage_status`);")
+            if cursor.fetchone()[0] > 0:
+                cursor.execute("""
+                    SELECT COUNT(1) FROM information_schema.statistics 
+                    WHERE table_schema = DATABASE() AND table_name = 'REAL_ESTATE_PORTFOLIO' AND index_name = 'REAL_ESTATE_stage_s_34e250_idx';
+                """)
+                if cursor.fetchone()[0] == 0:
+                    cursor.execute("CREATE INDEX `REAL_ESTATE_stage_s_34e250_idx` ON `REAL_ESTATE_PORTFOLIO`(`stage_status`);")
+
             cursor.execute("""
-                SELECT COUNT(1) FROM information_schema.statistics 
-                WHERE table_schema = DATABASE() AND table_name = 'REAL_ESTATE_PORTFOLIO' AND index_name = 'REAL_ESTATE_is_dele_957f56_idx';
+                SELECT COUNT(1) FROM information_schema.COLUMNS 
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'REAL_ESTATE_PORTFOLIO' AND COLUMN_NAME = 'is_deleted';
             """)
-            if cursor.fetchone()[0] == 0:
-                cursor.execute("CREATE INDEX `REAL_ESTATE_is_dele_957f56_idx` ON `REAL_ESTATE_PORTFOLIO`(`is_deleted`);")
+            if cursor.fetchone()[0] > 0:
+                cursor.execute("""
+                    SELECT COUNT(1) FROM information_schema.statistics 
+                    WHERE table_schema = DATABASE() AND table_name = 'REAL_ESTATE_PORTFOLIO' AND index_name = 'REAL_ESTATE_is_dele_957f56_idx';
+                """)
+                if cursor.fetchone()[0] == 0:
+                    cursor.execute("CREATE INDEX `REAL_ESTATE_is_dele_957f56_idx` ON `REAL_ESTATE_PORTFOLIO`(`is_deleted`);")
 
 
 class Migration(migrations.Migration):
@@ -43,24 +58,24 @@ class Migration(migrations.Migration):
                     new_name='REAL_ESTATE_is_dele_957f56_idx',
                     old_name='cbs_propert_is_dele_69cc3e_idx',
                 ),
+                migrations.AddField(
+                    model_name='property',
+                    name='ready_for_rehab_status',
+                    field=models.CharField(blank=True, db_column='ReadyForRehabStatus', max_length=100, null=True, verbose_name='Ready for Rehab Status'),
+                ),
+                migrations.AddField(
+                    model_name='property',
+                    name='rehab_status',
+                    field=models.CharField(blank=True, db_column='RehabStatus', max_length=100, null=True, verbose_name='Rehab Status'),
+                ),
+                migrations.AlterField(
+                    model_name='property',
+                    name='in_portfolio',
+                    field=models.BooleanField(default=False, verbose_name='In Portfolio'),
+                ),
             ],
             database_operations=[
                 migrations.RunPython(safe_index_step, reverse_code=migrations.RunPython.noop),
             ]
-        ),
-        migrations.AddField(
-            model_name='property',
-            name='ready_for_rehab_status',
-            field=models.CharField(blank=True, db_column='ReadyForRehabStatus', max_length=100, null=True, verbose_name='Ready for Rehab Status'),
-        ),
-        migrations.AddField(
-            model_name='property',
-            name='rehab_status',
-            field=models.CharField(blank=True, db_column='RehabStatus', max_length=100, null=True, verbose_name='Rehab Status'),
-        ),
-        migrations.AlterField(
-            model_name='property',
-            name='in_portfolio',
-            field=models.BooleanField(default=False, verbose_name='In Portfolio'),
         ),
     ]

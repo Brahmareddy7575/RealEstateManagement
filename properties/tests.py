@@ -227,34 +227,41 @@ class PropertyTests(TestCase):
         self.assertEqual(self.property.llc_name, 'Alpha Updated LLC')
         self.assertEqual(float(self.property.price), 275000.00)
 
-    def test_sheet_property_delete_soft_deletes_and_requires_post(self):
-        delete_url = reverse('sheet_property_delete', kwargs={'sheet': 'buy_pending', 'pk': self.property.pk})
+    def test_sheet_property_delete_hard_deletes_from_database(self):
+        prop_id = self.property.pk
+        delete_url = reverse('sheet_property_delete', kwargs={'sheet': 'buy_pending', 'pk': prop_id})
         
         # GET request is blocked (HTTP 405 Method Not Allowed)
         get_resp = self.client.get(delete_url)
         self.assertEqual(get_resp.status_code, 405)
-        self.property.refresh_from_db()
-        self.assertFalse(self.property.is_deleted)
+        self.assertTrue(Property.objects.filter(pk=prop_id).exists())
 
-        # POST request soft-deletes the record
+        # POST request hard-deletes the record from the actual database
         post_resp = self.client.post(delete_url)
         self.assertEqual(post_resp.status_code, 302)
         self.assertIn('sheet=buy_pending', post_resp.url)
-        self.property.refresh_from_db()
-        self.assertTrue(self.property.is_deleted)
+        self.assertFalse(Property.objects.filter(pk=prop_id).exists())
 
-    def test_property_soft_delete_and_restore(self):
-        # Soft delete
-        del_resp = self.client.post(reverse('property_delete', kwargs={'pk': self.property.pk}))
+    def test_property_hard_delete_and_cascade(self):
+        prop = Property.objects.create(
+            llc_name='Cascade LLC',
+            property_address='888 Cascade Blvd',
+            status='Active',
+        )
+        prop_id = prop.pk
+        doc = PropertyDocument.objects.create(
+            property=prop,
+            document_type='Contract',
+            document_name='Purchase Agreement',
+            file='documents/sample.pdf'
+        )
+        self.assertTrue(PropertyDocument.objects.filter(property_id=prop_id).exists())
+
+        # Hard delete removes property and cascades to child tables
+        del_resp = self.client.post(reverse('property_delete', kwargs={'pk': prop_id}))
         self.assertEqual(del_resp.status_code, 302)
-        self.property.refresh_from_db()
-        self.assertTrue(self.property.is_deleted)
-
-        # Restore
-        res_resp = self.client.post(reverse('property_restore', kwargs={'pk': self.property.pk}))
-        self.assertEqual(res_resp.status_code, 302)
-        self.property.refresh_from_db()
-        self.assertFalse(self.property.is_deleted)
+        self.assertFalse(Property.objects.filter(pk=prop_id).exists())
+        self.assertFalse(PropertyDocument.objects.filter(property_id=prop_id).exists())
 
     def test_property_validation_negative_price(self):
         response = self.client.post(reverse('property_add'), {

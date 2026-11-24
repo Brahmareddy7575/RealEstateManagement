@@ -50,7 +50,7 @@ def sheet_property_add_view(request, sheet):
         form = FormClass(request.POST)
         if form.is_valid():
             property_obj = form.save(commit=False)
-            if default_status and (not property_obj.status or norm_sheet != 'portfolio'):
+            if not property_obj.status and default_status:
                 property_obj.status = default_status
             property_obj.save()
             messages.success(request, f"Property #{property_obj.PropertyID} created successfully in '{config['name']}' and Portfolio.")

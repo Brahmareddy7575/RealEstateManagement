@@ -20,6 +20,10 @@ def safe_add_is_deleted_column(apps, schema_editor):
             cols = [c[1] for c in cursor.fetchall()]
             if 'is_deleted' not in cols:
                 cursor.execute("ALTER TABLE REAL_ESTATE_PORTFOLIO ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT 0;")
+            if 'SellDate' not in cols:
+                cursor.execute("ALTER TABLE REAL_ESTATE_PORTFOLIO ADD COLUMN SellDate DATE;")
+                if 'SaleDate' in cols:
+                    cursor.execute("UPDATE REAL_ESTATE_PORTFOLIO SET SellDate = SaleDate;")
 
 
 class Migration(migrations.Migration):

@@ -67,6 +67,7 @@ SHEET_CONFIGS = {
         'name': 'Buy Pending',
         'columns': [
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 41, 'align': 'left'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 17, 'align': 'left'},
@@ -78,11 +79,12 @@ SHEET_CONFIGS = {
             {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 14, 'align': 'right'},
         ],
         'form_fields': [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'lender_part', 'buyer_part', 'arv'
         ],
         'field_labels': {
             'property_address': 'Property Address',
+            'status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
             'seller': 'Seller',
@@ -177,6 +179,7 @@ SHEET_CONFIGS = {
         'name': 'Close To Finish',
         'columns': [
             {'header': 'Close To Finish', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 10, 'align': 'left'},
@@ -189,11 +192,12 @@ SHEET_CONFIGS = {
             {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 11, 'align': 'right'},
         ],
         'form_fields': [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sell_date', 'arv'
         ],
         'field_labels': {
             'property_address': 'Close To Finish',
+            'status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
             'seller': 'Seller',
@@ -211,6 +215,7 @@ SHEET_CONFIGS = {
         'name': 'Active',
         'columns': [
             {'header': 'Active', 'field': 'property_address', 'type': 'address', 'width': 43, 'align': 'left'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'center'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 12, 'align': 'left'},
@@ -223,11 +228,12 @@ SHEET_CONFIGS = {
             {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 10, 'align': 'center'},
         ],
         'form_fields': [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ],
         'field_labels': {
             'property_address': 'Active',
+            'status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
             'seller': 'Seller',
@@ -245,6 +251,7 @@ SHEET_CONFIGS = {
         'name': 'Sale Pending',
         'columns': [
             {'header': 'Sale Pending', 'field': 'property_address', 'type': 'address', 'width': 46, 'align': 'left'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'left'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 12, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 10, 'align': 'left'},
@@ -257,11 +264,12 @@ SHEET_CONFIGS = {
             {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 12, 'align': 'right'},
         ],
         'form_fields': [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ],
         'field_labels': {
             'property_address': 'Sale Pending',
+            'status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
             'seller': 'Seller',
@@ -279,6 +287,7 @@ SHEET_CONFIGS = {
         'name': 'Sold',
         'columns': [
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 44, 'align': 'left'},
+            {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'left'},
             {'header': 'Buy Title', 'field': 'buy_title', 'type': 'text', 'width': 11, 'align': 'left'},
             {'header': 'Seller', 'field': 'seller', 'type': 'text', 'width': 8, 'align': 'left'},
@@ -289,11 +298,12 @@ SHEET_CONFIGS = {
             {'header': 'Sell Date', 'field': 'sell_date', 'type': 'date', 'width': 12, 'align': 'left'},
         ],
         'form_fields': [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sale_price', 'sell_date'
         ],
         'field_labels': {
             'property_address': 'Property Address',
+            'status': 'Status',
             'buy_date': 'Buy Date',
             'buy_title': 'Buy Title',
             'seller': 'Seller',

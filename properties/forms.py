@@ -2,6 +2,16 @@ from django import forms
 from .models import Property, PropertyDocument, PropertyUpdate, PropertyExpense, PropertyAssignment
 from .sheet_config import SHEET_CONFIGS, normalize_sheet_key
 
+STATUS_CHOICES = [
+    ('Buy Pending', 'Buy Pending'),
+    ('Close to Finish', 'Close to Finish'),
+    ('Active', 'Active'),
+    ('Sale Pending', 'Sale Pending'),
+    ('Sold', 'Sold'),
+]
+
+STATUS_DROPDOWN_CHOICES = [('', '-- Select Status --')] + STATUS_CHOICES
+
 class PropertyForm(forms.ModelForm):
     class Meta:
         model = Property
@@ -14,7 +24,7 @@ class PropertyForm(forms.ModelForm):
         widgets = {
             'llc_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter LLC Name'}),
             'property_address': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Enter Property Address', 'rows': 3}),
-            'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
+            'status': forms.Select(choices=STATUS_DROPDOWN_CHOICES, attrs={'class': 'form-select'}),
             'buy_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'buy_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Buy Title Status'}),
             'seller': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Seller Name'}),
@@ -29,6 +39,18 @@ class PropertyForm(forms.ModelForm):
             'sell_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'x_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'status' in self.fields:
+            self.fields['status'].widget = forms.Select(
+                choices=STATUS_DROPDOWN_CHOICES,
+                attrs={'class': 'form-select'}
+            )
+            if self.instance and getattr(self.instance, 'status', None):
+                curr = self.instance.status
+                if curr and curr not in [c[0] for c in STATUS_CHOICES]:
+                    self.fields['status'].choices = [('', '-- Select Status --')] + STATUS_CHOICES + [(curr, curr)]
 
     def clean_price(self):
         price = self.cleaned_data.get('price')
@@ -70,7 +92,7 @@ class PropertyForm(forms.ModelForm):
 
 STANDARD_WIDGETS = {
     'property_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Enter property address'}),
-    'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
+    'status': forms.Select(choices=STATUS_DROPDOWN_CHOICES, attrs={'class': 'form-select'}),
     'ready_for_rehab_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
     'rehab_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
     'stage_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter stage'}),
@@ -106,6 +128,17 @@ class BaseSheetPropertyForm(forms.ModelForm):
             for field_name, label in labels_map.items():
                 if field_name in self.fields:
                     self.fields[field_name].label = label
+
+        # Apply select widget and choices for status dropdown
+        if 'status' in self.fields:
+            self.fields['status'].widget = forms.Select(
+                choices=STATUS_DROPDOWN_CHOICES,
+                attrs={'class': 'form-select'}
+            )
+            if self.instance and getattr(self.instance, 'status', None):
+                curr = self.instance.status
+                if curr and curr not in [c[0] for c in STATUS_CHOICES]:
+                    self.fields['status'].choices = STATUS_DROPDOWN_CHOICES + [(curr, curr)]
 
     def clean_price(self):
         val = self.cleaned_data.get('price')
@@ -173,7 +206,7 @@ class BuyPendingPropertyForm(BaseSheetPropertyForm):
     class Meta:
         model = Property
         fields = [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'lender_part', 'buyer_part', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields}
@@ -208,7 +241,7 @@ class CloseToFinishPropertyForm(BaseSheetPropertyForm):
     class Meta:
         model = Property
         fields = [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sell_date', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
@@ -219,7 +252,7 @@ class ActivePropertyForm(BaseSheetPropertyForm):
     class Meta:
         model = Property
         fields = [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
@@ -230,7 +263,7 @@ class SalePendingPropertyForm(BaseSheetPropertyForm):
     class Meta:
         model = Property
         fields = [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
@@ -241,7 +274,7 @@ class SoldPropertyForm(BaseSheetPropertyForm):
     class Meta:
         model = Property
         fields = [
-            'property_address', 'buy_date', 'buy_title', 'seller', 'lender',
+            'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
             'llc_name', 'price', 'sale_price', 'sell_date'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields}
@@ -265,7 +298,7 @@ class PortfolioPropertyForm(BaseSheetPropertyForm):
             'sell_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter sell title'}),
             'seller': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter seller name'}),
             'lender': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter lender name'}),
-            'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
+            'status': forms.Select(choices=STATUS_DROPDOWN_CHOICES, attrs={'class': 'form-select'}),
             'price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sale_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sell_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),

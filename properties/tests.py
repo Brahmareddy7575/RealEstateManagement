@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from properties.models import Property, PropertyDocument, PropertyUpdate, PropertyExpense, PropertyAssignment
 from properties.sheet_config import SHEET_KEYS, SHEET_CONFIGS
-from properties.forms import get_sheet_property_form_class, BuyPendingPropertyForm, PortfolioPropertyForm, STATUS_CHOICES
+from properties.forms import get_sheet_property_form_class, BuyPendingPropertyForm, PortfolioPropertyForm, PropertyForm, STATUS_CHOICES
 from datetime import date
 
 User = get_user_model()
@@ -340,26 +340,27 @@ class StatusColumnTests(TestCase):
                 f"Sheet '{sheet_key}' must contain exactly one status column, found {len(status_cols)}"
             )
 
-    def test_dropdown_contains_exact_five_options(self):
-        """Verify that the dropdown options match the required five choices exactly."""
-        expected_options = ['Buy Pending', 'Close to Finish', 'Active', 'Sale Pending', 'Sold']
-        model_choices = [c[0] for c in STATUS_CHOICES]
-        self.assertEqual(model_choices, expected_options)
-
-        # Check in every sheet's form
+    def test_status_field_is_text_input_in_all_sheet_forms(self):
+        """Verify that the status field in every sheet form and PropertyForm is a normal TextInput widget for manual entry."""
+        from django import forms as django_forms
         for sheet_key in SHEET_KEYS:
             form_class = get_sheet_property_form_class(sheet_key)
             form = form_class()
             self.assertIn('status', form.fields, f"Form for sheet '{sheet_key}' must have 'status' field")
-            choices = [c[0] for c in form.fields['status'].widget.choices if c[0]]
-            self.assertEqual(
-                choices, expected_options,
-                f"Form for sheet '{sheet_key}' status dropdown choices must match expected 5 options"
+            self.assertIsInstance(
+                form.fields['status'].widget,
+                django_forms.TextInput,
+                f"Form for sheet '{sheet_key}' status widget must be TextInput, got {type(form.fields['status'].widget)}"
             )
 
+        # Full PropertyForm must also use TextInput
+        p_form = PropertyForm()
+        self.assertIn('status', p_form.fields)
+        self.assertIsInstance(p_form.fields['status'].widget, django_forms.TextInput)
+
     def test_status_values_saved_and_retrieved_correctly(self):
-        """Verify that each of the 5 status options can be saved and retrieved from the database."""
-        statuses = ['Buy Pending', 'Close to Finish', 'Active', 'Sale Pending', 'Sold']
+        """Verify that various status options (including custom ones) can be saved and retrieved from the database."""
+        statuses = ['Buy Pending', 'Close to Finish', 'Active', 'Sale Pending', 'Sold', 'Custom Status Review']
         for i, status_val in enumerate(statuses, start=1):
             prop = Property.objects.create(
                 llc_name=f'LLC {i}',
@@ -375,27 +376,27 @@ class StatusColumnTests(TestCase):
             self.assertContains(resp, status_val)
 
     def test_status_column_rendered_in_all_sheet_tables(self):
-        """Verify that GET requests to all 8 sheets render the 'Status' header in the HTML table."""
+        """Verify that GET requests to all sheets render the 'Status' header in the HTML table."""
         for sheet_key in SHEET_KEYS:
             resp = self.client.get(reverse('dashboard') + f'?sheet={sheet_key}')
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, 'Status')
 
-    def test_sheet_add_form_saves_selected_status_dropdown(self):
-        """Verify adding a property through sheet add form saves chosen status."""
+    def test_sheet_add_form_saves_manually_entered_custom_status(self):
+        """Verify adding a property through sheet add form saves manually typed custom status."""
         add_url = reverse('sheet_property_add', kwargs={'sheet': 'buy_pending'})
         resp = self.client.post(add_url, {
             'property_address': '888 Add Status St',
-            'status': 'Close to Finish',  # user selects from dropdown
+            'status': 'Custom Under Review',  # manually typed custom text
             'llc_name': 'Add Status LLC',
             'price': '320000.00',
         })
         self.assertEqual(resp.status_code, 302)
         prop = Property.objects.get(property_address='888 Add Status St')
-        self.assertEqual(prop.status, 'Close to Finish')
+        self.assertEqual(prop.status, 'Custom Under Review')
 
-    def test_sheet_change_form_updates_status_dropdown(self):
-        """Verify updating a property's status via sheet edit form."""
+    def test_sheet_change_form_updates_custom_status(self):
+        """Verify updating a property's status to a custom text via sheet edit form."""
         prop = Property.objects.create(
             property_address='999 Edit Status St',
             status='Active',
@@ -404,15 +405,15 @@ class StatusColumnTests(TestCase):
         edit_url = reverse('sheet_property_change', kwargs={'sheet': 'active', 'pk': prop.pk})
         resp = self.client.post(edit_url, {
             'property_address': '999 Edit Status St',
-            'status': 'Sold',  # Change status to Sold
+            'status': 'Under Contract',  # manually entered custom status
             'price': '210000.00',
         })
         self.assertEqual(resp.status_code, 302)
         prop.refresh_from_db()
-        self.assertEqual(prop.status, 'Sold')
+        self.assertEqual(prop.status, 'Under Contract')
 
     def test_existing_legacy_status_preserved(self):
-        """Verify that existing property records with legacy statuses (e.g. ReadyToRehab) are preserved."""
+        """Verify that existing property records with any status load correctly into the text input."""
         legacy_prop = Property.objects.create(
             property_address='777 Legacy Status Blvd',
             status='ReadyToRehab',
@@ -421,11 +422,10 @@ class StatusColumnTests(TestCase):
         retrieved = Property.objects.get(pk=legacy_prop.pk)
         self.assertEqual(retrieved.status, 'ReadyToRehab')
 
-        # Form loads and includes existing legacy status
+        # Form loads and displays existing status in the field
         form_class = get_sheet_property_form_class('ready_for_rehab')
         form = form_class(instance=retrieved)
-        choice_keys = [c[0] for c in form.fields['status'].choices]
-        self.assertIn('ReadyToRehab', choice_keys)
+        self.assertEqual(form['status'].value(), 'ReadyToRehab')
 
 
 class AsisSheetsTests(TestCase):

@@ -24,7 +24,7 @@ class PropertyForm(forms.ModelForm):
         widgets = {
             'llc_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter LLC Name'}),
             'property_address': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Enter Property Address', 'rows': 3}),
-            'status': forms.Select(choices=STATUS_DROPDOWN_CHOICES, attrs={'class': 'form-select'}),
+            'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
             'buy_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'buy_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Buy Title Status'}),
             'seller': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Seller Name'}),
@@ -43,14 +43,7 @@ class PropertyForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if 'status' in self.fields:
-            self.fields['status'].widget = forms.Select(
-                choices=STATUS_DROPDOWN_CHOICES,
-                attrs={'class': 'form-select'}
-            )
-            if self.instance and getattr(self.instance, 'status', None):
-                curr = self.instance.status
-                if curr and curr not in [c[0] for c in STATUS_CHOICES]:
-                    self.fields['status'].choices = [('', '-- Select Status --')] + STATUS_CHOICES + [(curr, curr)]
+            self.fields['status'].widget = forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'})
 
     def clean_price(self):
         price = self.cleaned_data.get('price')
@@ -92,7 +85,7 @@ class PropertyForm(forms.ModelForm):
 
 STANDARD_WIDGETS = {
     'property_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Enter property address'}),
-    'status': forms.Select(choices=STATUS_DROPDOWN_CHOICES, attrs={'class': 'form-select'}),
+    'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
     'ready_for_rehab_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
     'rehab_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
     'stage_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter stage'}),
@@ -131,17 +124,9 @@ class BaseSheetPropertyForm(forms.ModelForm):
                 if field_name in self.fields:
                     self.fields[field_name].label = label
 
-        # Apply select widget and choices for status dropdown
+        # Apply text input widget for manual status entry
         if 'status' in self.fields:
-            self.fields['status'].widget = forms.Select(
-                choices=STATUS_DROPDOWN_CHOICES,
-                attrs={'class': 'form-select'}
-            )
-            curr = getattr(self.instance, 'status', None) if self.instance else None
-            initial_val = self.initial.get('status') if hasattr(self, 'initial') and self.initial else None
-            effective_status = curr or initial_val
-            if effective_status and effective_status not in [c[0] for c in STATUS_CHOICES]:
-                self.fields['status'].choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+            self.fields['status'].widget = forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'})
 
     def clean_price(self):
         val = self.cleaned_data.get('price')
@@ -301,7 +286,7 @@ class PortfolioPropertyForm(BaseSheetPropertyForm):
             'sell_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter sell title'}),
             'seller': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter seller name'}),
             'lender': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter lender name'}),
-            'status': forms.Select(choices=STATUS_DROPDOWN_CHOICES, attrs={'class': 'form-select'}),
+            'status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter status'}),
             'price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sale_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sell_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),

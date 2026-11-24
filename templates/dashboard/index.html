@@ -84,12 +84,6 @@
                 <table class="table table-bordered table-hover table-spreadsheet align-middle mb-0" style="white-space: nowrap;">
                     <thead class="table-dark">
                         <tr>
-                            {% if sheet_config.actions_first %}
-                                <!-- Actions Column First -->
-                                <th class="text-center text-nowrap action-header" style="min-width: 150px; width: 150px;">
-                                    Actions
-                                </th>
-                            {% endif %}
                             <!-- Exact Excel Sheet Columns in Order -->
                             {% for col in header_columns %}
                                 <th class="text-{{ col.align }}" style="min-width: {{ col.width }}ch; width: {{ col.width }}ch;">
@@ -98,49 +92,15 @@
                                     </a>
                                 </th>
                             {% endfor %}
-                            {% if not sheet_config.actions_first %}
-                                <!-- Dedicated Actions Column at End -->
-                                <th class="text-center text-nowrap action-header" style="min-width: 150px; width: 150px;">
-                                    Actions
-                                </th>
-                            {% endif %}
+                            <!-- Dedicated Actions Column -->
+                            <th class="text-center text-nowrap action-header" style="min-width: 150px; width: 150px;">
+                                Actions
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for row in formatted_rows %}
                             <tr {% if row.is_deleted %}class="table-secondary"{% endif %}>
-                                {% if sheet_config.actions_first %}
-                                <!-- Actions Column -->
-                                <td class="text-center text-nowrap action-cell">
-                                    {% if row.is_deleted %}
-                                        <form method="post" action="{% url 'property_restore' row.pk %}" class="d-inline">
-                                            {% csrf_token %}
-                                            <button type="submit" class="btn btn-outline-success btn-sm btn-action-edit" title="Restore Property #{{ row.PropertyID }}">
-                                                <i class="bi bi-arrow-counterclockwise"></i> Restore
-                                            </button>
-                                        </form>
-                                    {% else %}
-                                        <div class="d-inline-flex align-items-center gap-1">
-                                            <a href="{% url 'sheet_property_change' current_sheet row.pk %}"
-                                               class="btn btn-outline-primary btn-sm btn-action-edit"
-                                               title="Edit Property #{{ row.PropertyID }}">
-                                                <i class="bi bi-pencil-square"></i> Edit
-                                            </a>
-                                            <form method="post"
-                                                  action="{% url 'sheet_property_delete' current_sheet row.pk %}"
-                                                  class="d-inline"
-                                                  onsubmit="return confirm('Are you sure you want to delete Property #{{ row.PropertyID }} ({{ row.prop.property_address|default:'No address'|escapejs }})? This will permanently delete this record from the database.');">
-                                                {% csrf_token %}
-                                                <button type="submit"
-                                                        class="btn btn-outline-danger btn-sm btn-action-delete"
-                                                        title="Delete Property #{{ row.PropertyID }}">
-                                                    <i class="bi bi-trash"></i> Delete
-                                                </button>
-                                            </form>
-                                        </div>
-                                    {% endif %}
-                                </td>
-                                {% endif %}
                                 {% for cell in row.cells %}
                                     {% if cell.is_address %}
                                         <td class="fw-semibold text-{{ cell.align }}">
@@ -168,7 +128,6 @@
                                         </td>
                                     {% endif %}
                                 {% endfor %}
-                                {% if not sheet_config.actions_first %}
                                 <!-- Actions Column -->
                                 <td class="text-center text-nowrap action-cell">
                                     {% if row.is_deleted %}
@@ -199,7 +158,6 @@
                                         </div>
                                     {% endif %}
                                 </td>
-                                {% endif %}
                             </tr>
                         {% empty %}
                             <tr>

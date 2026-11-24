@@ -112,7 +112,7 @@ SHEET_CONFIGS = {
             {'header': 'Sale Date', 'field': 'sell_date', 'type': 'date', 'width': 15, 'align': 'center'},
             {'header': 'Sale Price', 'field': 'sale_price', 'type': 'currency', 'width': 13, 'align': 'right'},
             {'header': 'Rehab Budget', 'field': 'rehab_cost', 'type': 'currency', 'width': 15, 'align': 'right'},
-            {'header': 'Kiavi ARV', 'field': 'arv', 'type': 'arv', 'width': 11, 'align': 'right'},
+            {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 11, 'align': 'right'},
         ],
         'form_fields': [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller',
@@ -132,7 +132,7 @@ SHEET_CONFIGS = {
             'sell_date': 'Sale Date',
             'sale_price': 'Sale Price',
             'rehab_cost': 'Rehab Budget',
-            'arv': 'Kiavi ARV',
+            'arv': 'ARV',
         }
     },
     'rehab': {

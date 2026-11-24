@@ -98,10 +98,12 @@ STANDARD_WIDGETS = {
     'stage_status': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter stage'}),
     'buy_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
     'buy_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter buy title status'}),
+    'sell_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter sell title status'}),
     'seller': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter seller name'}),
     'lender': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter lender name'}),
     'llc_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter LLC name'}),
     'price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+    'lending': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
     'lender_part': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
     'buyer_part': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
     'arv': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
@@ -135,10 +137,11 @@ class BaseSheetPropertyForm(forms.ModelForm):
                 choices=STATUS_DROPDOWN_CHOICES,
                 attrs={'class': 'form-select'}
             )
-            if self.instance and getattr(self.instance, 'status', None):
-                curr = self.instance.status
-                if curr and curr not in [c[0] for c in STATUS_CHOICES]:
-                    self.fields['status'].choices = STATUS_DROPDOWN_CHOICES + [(curr, curr)]
+            curr = getattr(self.instance, 'status', None) if self.instance else None
+            initial_val = self.initial.get('status') if hasattr(self, 'initial') and self.initial else None
+            effective_status = curr or initial_val
+            if effective_status and effective_status not in [c[0] for c in STATUS_CHOICES]:
+                self.fields['status'].choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
 
     def clean_price(self):
         val = self.cleaned_data.get('price')
@@ -310,6 +313,30 @@ class PortfolioPropertyForm(BaseSheetPropertyForm):
         }
 
 
+class AsisPendingPropertyForm(BaseSheetPropertyForm):
+    sheet_key = 'asis_pending'
+    class Meta:
+        model = Property
+        fields = [
+            'llc_name', 'property_address', 'buy_date', 'buy_title', 'sell_title',
+            'seller', 'lender', 'status', 'price', 'arv', 'lending',
+            'buyer_part', 'lender_part', 'sale_price', 'sell_date'
+        ]
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields}
+
+
+class AsisActivePropertyForm(BaseSheetPropertyForm):
+    sheet_key = 'asis_active'
+    class Meta:
+        model = Property
+        fields = [
+            'llc_name', 'property_address', 'buy_date', 'buy_title', 'sell_title',
+            'seller', 'lender', 'status', 'price', 'arv', 'lending',
+            'buyer_part', 'lender_part', 'sale_price', 'sell_date'
+        ]
+        widgets = {k: STANDARD_WIDGETS[k] for k in fields}
+
+
 SHEET_FORM_MAP = {
     'portfolio': PortfolioPropertyForm,
     'buy_pending': BuyPendingPropertyForm,
@@ -319,6 +346,8 @@ SHEET_FORM_MAP = {
     'active': ActivePropertyForm,
     'sale_pending': SalePendingPropertyForm,
     'sold': SoldPropertyForm,
+    'asis_pending': AsisPendingPropertyForm,
+    'asis_active': AsisActivePropertyForm,
 }
 
 def get_sheet_property_form_class(sheet_key):

@@ -25,6 +25,8 @@ SHEET_DEFAULT_STATUS = {
     'active': 'Active',
     'sale_pending': 'Sale Pending',
     'sold': 'Sold',
+    'asis_pending': 'ASIS Pending',
+    'asis_active': 'ASIS Active',
 }
 
 

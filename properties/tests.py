@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from properties.models import Property, PropertyDocument, PropertyUpdate, PropertyExpense, PropertyAssignment
-from properties.sheet_config import SHEET_KEYS, SHEET_CONFIGS
+from properties.sheet_config import SHEET_KEYS, SHEET_CONFIGS, get_sheet_config
 from properties.forms import get_sheet_property_form_class, BuyPendingPropertyForm, PortfolioPropertyForm, STATUS_CHOICES
 from datetime import date
 
@@ -426,3 +426,121 @@ class StatusColumnTests(TestCase):
         form = form_class(instance=retrieved)
         choice_keys = [c[0] for c in form.fields['status'].choices]
         self.assertIn('ReadyToRehab', choice_keys)
+
+
+class AsisSheetsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='asistester',
+            password='Password123!',
+            email='asis@example.com'
+        )
+        self.client.login(username='asistester', password='Password123!')
+
+        self.asis_pending_prop = Property.objects.create(
+            llc_name='ASIS Pending LLC',
+            property_address='101 Pending Way',
+            buy_title='Clear',
+            sell_title='Pending',
+            seller='John Seller',
+            lender='Hard Money',
+            status='ASIS Pending',
+            price=150000.00,
+            arv=220000.00,
+            lending=120000.00,
+            buyer_part=30000.00,
+            lender_part=120000.00,
+            sale_price=210000.00,
+        )
+
+        self.asis_active_prop = Property.objects.create(
+            llc_name='ASIS Active LLC',
+            property_address='202 Active Blvd',
+            buy_title='Clear',
+            sell_title='Pending',
+            seller='Mary Seller',
+            lender='Private',
+            status='ASIS Active',
+            price=180000.00,
+            arv=250000.00,
+            lending=140000.00,
+            buyer_part=40000.00,
+            lender_part=140000.00,
+            sale_price=245000.00,
+        )
+
+    def test_navigation_bars_contain_asis_pending_and_asis_active(self):
+        """Verify Asis Pending and Asis Active appear in the navigation bar menu."""
+        response = self.client.get(reverse('dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Asis Pending')
+        self.assertContains(response, 'Asis Active')
+
+        nav_keys = [item['key'] for item in response.context['sheet_nav_items']]
+        self.assertIn('asis_pending', nav_keys)
+        self.assertIn('asis_active', nav_keys)
+
+    def test_asis_pending_columns_order(self):
+        """Verify Asis Pending contains all 16 columns in the exact requested order."""
+        cfg = get_sheet_config('asis_pending')
+        self.assertTrue(cfg.get('actions_first'))
+        expected_fields = [
+            'llc_name', 'property_address', 'buy_date', 'buy_title', 'sell_title',
+            'seller', 'lender', 'status', 'price', 'arv', 'lending',
+            'buyer_part', 'lender_part', 'sale_price', 'sell_date'
+        ]
+        actual_fields = [col['field'] for col in cfg['columns']]
+        self.assertEqual(actual_fields, expected_fields)
+        self.assertEqual(len(actual_fields) + 1, 16)  # Actions + 15 data columns = 16
+
+    def test_asis_active_columns_order(self):
+        """Verify Asis Active contains all 16 columns in the exact requested order."""
+        cfg = get_sheet_config('asis_active')
+        self.assertTrue(cfg.get('actions_first'))
+        expected_fields = [
+            'llc_name', 'property_address', 'buy_date', 'buy_title', 'sell_title',
+            'seller', 'lender', 'status', 'price', 'arv', 'lending',
+            'buyer_part', 'lender_part', 'sale_price', 'sell_date'
+        ]
+        actual_fields = [col['field'] for col in cfg['columns']]
+        self.assertEqual(actual_fields, expected_fields)
+        self.assertEqual(len(actual_fields) + 1, 16)  # Actions + 15 data columns = 16
+
+    def test_asis_pending_and_active_data_filtering(self):
+        """Verify correct properties appear in Asis Pending, Asis Active, and Portfolio."""
+        # Asis Pending sheet
+        resp_pending = self.client.get(reverse('dashboard') + '?sheet=asis_pending')
+        self.assertEqual(resp_pending.status_code, 200)
+        self.assertContains(resp_pending, '101 Pending Way')
+        self.assertNotContains(resp_pending, '202 Active Blvd')
+
+        # Asis Active sheet
+        resp_active = self.client.get(reverse('dashboard') + '?sheet=asis_active')
+        self.assertEqual(resp_active.status_code, 200)
+        self.assertContains(resp_active, '202 Active Blvd')
+        self.assertNotContains(resp_active, '101 Pending Way')
+
+        # Portfolio sheet includes both
+        resp_portfolio = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+        self.assertContains(resp_portfolio, '101 Pending Way')
+        self.assertContains(resp_portfolio, '202 Active Blvd')
+
+    def test_asis_add_and_hard_delete(self):
+        """Verify adding and hard-deleting a property on asis_pending sheet."""
+        add_url = reverse('sheet_property_add', kwargs={'sheet': 'asis_pending'})
+        post_data = {
+            'llc_name': 'New ASIS LLC',
+            'property_address': '303 New Asis St',
+            'status': 'ASIS Pending',
+            'price': '195000.00',
+        }
+        add_resp = self.client.post(add_url, post_data)
+        self.assertEqual(add_resp.status_code, 302)
+        new_prop = Property.objects.get(property_address='303 New Asis St')
+        self.assertEqual(new_prop.status, 'ASIS Pending')
+
+        # Hard delete
+        del_url = reverse('sheet_property_delete', kwargs={'sheet': 'asis_pending', 'pk': new_prop.pk})
+        del_resp = self.client.post(del_url)
+        self.assertEqual(del_resp.status_code, 302)
+        self.assertFalse(Property.objects.filter(pk=new_prop.pk).exists())

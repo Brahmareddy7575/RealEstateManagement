@@ -70,7 +70,7 @@ class Property(models.Model):
 
 class PropertyDocument(models.Model):
     id = models.BigAutoField(primary_key=True)
-    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='documents', db_column='PropertyID', verbose_name="Property")
+    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='documents', db_column='property_sno', verbose_name="Property")
     document_name = models.CharField(max_length=255, null=True, blank=True, verbose_name="Document Name")
     file = models.FileField(upload_to='property_documents/', verbose_name="Document File")
     document_type = models.CharField(max_length=100, null=True, blank=True, verbose_name="Document Type")
@@ -90,7 +90,7 @@ class PropertyDocument(models.Model):
 
 class PropertyUpdate(models.Model):
     id = models.BigAutoField(primary_key=True)
-    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='updates', db_column='PropertyID', verbose_name="Property")
+    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='updates', db_column='property_sno', verbose_name="Property")
     update_type = models.CharField(max_length=100, null=True, blank=True, verbose_name="Update Type")
     notes = models.TextField(null=True, blank=True, verbose_name="Notes")
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='property_updates', verbose_name="Updated By")
@@ -108,7 +108,7 @@ class PropertyUpdate(models.Model):
 
 class PropertyExpense(models.Model):
     id = models.BigAutoField(primary_key=True)
-    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='expenses', db_column='PropertyID', verbose_name="Property")
+    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='expenses', db_column='property_sno', verbose_name="Property")
     expense_type = models.CharField(max_length=100, null=True, blank=True, verbose_name="Expense Type")
     amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Amount")
     expense_date = models.DateField(null=True, blank=True, verbose_name="Expense Date")
@@ -129,7 +129,7 @@ class PropertyExpense(models.Model):
 
 class PropertyAssignment(models.Model):
     id = models.BigAutoField(primary_key=True)
-    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='assignments', db_column='PropertyID', verbose_name="Property")
+    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name='assignments', db_column='property_sno', verbose_name="Property")
     assigned_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='property_assignments', verbose_name="Assigned User")
     crew_name = models.CharField(max_length=255, null=True, blank=True, verbose_name="Crew / Contractor Name")
     role = models.CharField(max_length=100, null=True, blank=True, verbose_name="Assignment Role")

@@ -6,6 +6,8 @@ from properties.models import Property
 from properties.sheet_config import (
     SHEET_KEYS,
     SHEET_CONFIGS,
+    SUBCATEGORIES_BY_SHEET,
+    SUBCATEGORY_MAP,
     normalize_sheet_key,
     get_sheet_config,
     format_property_row
@@ -27,11 +29,28 @@ SHEET_STATUS_MAP = {
 
 
 @login_required
-def dashboard_view(request):
-    # 8-Sheet selection (defaults to 'portfolio')
-    raw_sheet = request.GET.get('sheet') or request.GET.get('stage') or 'portfolio'
-    current_sheet = normalize_sheet_key(raw_sheet)
+def dashboard_view(request, subcategory=None):
+    # Subcategory selection overrides sheet key to its parent main category
+    raw_subcategory = (subcategory or request.GET.get('subcategory') or '').strip()
+    sub_config = SUBCATEGORY_MAP.get(raw_subcategory)
+    current_subcategory = raw_subcategory if sub_config else None
+
+    if sub_config:
+        current_sheet = sub_config['sheet_key']
+    else:
+        raw_sheet = request.GET.get('sheet') or request.GET.get('stage') or 'portfolio'
+        current_sheet = normalize_sheet_key(raw_sheet)
+
     sheet_config = get_sheet_config(current_sheet)
+    if sub_config:
+        effective_sheet_config = {
+            **sheet_config,
+            'columns': [
+                {'header': sub_config['db_column'], 'field': sub_config['field'], 'type': 'text', 'width': 26, 'align': 'left'}
+            ] + list(sheet_config['columns']),
+        }
+    else:
+        effective_sheet_config = sheet_config
 
     q_llc = request.GET.get('q_llc', '').strip()
     q_addr = request.GET.get('q_addr', '').strip()
@@ -49,10 +68,14 @@ def dashboard_view(request):
         status_filter = 'active'
         queryset = Property.objects.filter(is_deleted=False)
 
-    # Filter by sheet stage using existing status column mapping
-    target_statuses = SHEET_STATUS_MAP.get(current_sheet)
-    if target_statuses is not None:
-        queryset = queryset.filter(status__in=target_statuses)
+    # Filter by subcategory column or main sheet status mapping
+    if sub_config:
+        sub_field = sub_config['field']
+        queryset = queryset.exclude(**{f"{sub_field}__isnull": True}).exclude(**{sub_field: ''})
+    else:
+        target_statuses = SHEET_STATUS_MAP.get(current_sheet)
+        if target_statuses is not None:
+            queryset = queryset.filter(status__in=target_statuses)
 
     # Apply search filters using existing Property model fields
     if q_llc:
@@ -102,9 +125,9 @@ def dashboard_view(request):
             p.is_deleted = False
 
     # Format property rows for exact sheet layout
-    formatted_rows = [format_property_row(p, sheet_config) for p in page_obj]
+    formatted_rows = [format_property_row(p, effective_sheet_config) for p in page_obj]
 
-    # Dynamic counts for all 8 Excel sheets independently (excluding soft-deleted properties)
+    # Dynamic counts for all sheets independently (excluding soft-deleted properties)
     active_props = Property.objects.filter(is_deleted=False)
     sheet_counts = {}
     for k in SHEET_KEYS:
@@ -115,15 +138,28 @@ def dashboard_view(request):
             sheet_counts[k] = active_props.filter(status__in=mapped_statuses).count()
     total_active_properties = active_props.count()
 
-    # Build navigation items for the 8 sheets
+    # Build navigation items for main categories and their subcategories
     sheet_nav_items = []
     for k in SHEET_KEYS:
         cfg = SHEET_CONFIGS[k]
+        sub_items = []
+        for sub in SUBCATEGORIES_BY_SHEET.get(k, []):
+            sub_field = sub['field']
+            sub_count = active_props.exclude(**{f"{sub_field}__isnull": True}).exclude(**{sub_field: ''}).count()
+            sub_items.append({
+                'key': sub['key'],
+                'name': sub['name'],
+                'db_column': sub['db_column'],
+                'count': sub_count,
+                'is_active': (sub['key'] == current_subcategory),
+            })
         sheet_nav_items.append({
             'key': k,
             'name': cfg['name'],
             'count': sheet_counts.get(k, 0),
             'is_active': (k == current_sheet),
+            'has_active_subcategory': any(s['is_active'] for s in sub_items),
+            'subcategories': sub_items,
         })
 
     # Sort toggle helper
@@ -136,7 +172,7 @@ def dashboard_view(request):
 
     # Columns with sort param for header rendering
     header_columns = []
-    for col in sheet_config['columns']:
+    for col in effective_sheet_config['columns']:
         f = col['field']
         is_sorted = (sort_param.lstrip('-') == f) or (f == 'PropertyID' and sort_param.lstrip('-') in ['sno', 'id', 'PropertyID'])
         header_columns.append({
@@ -152,8 +188,10 @@ def dashboard_view(request):
 
     context = {
         'current_sheet': current_sheet,
-        'sheet_config': sheet_config,
-        'sheet_name': sheet_config['name'],
+        'current_subcategory': current_subcategory,
+        'sub_config': sub_config,
+        'sheet_config': effective_sheet_config,
+        'sheet_name': sub_config['full_name'] if sub_config else sheet_config['name'],
         'sheet_nav_items': sheet_nav_items,
         'header_columns': header_columns,
         'formatted_rows': formatted_rows,
@@ -169,3 +207,8 @@ def dashboard_view(request):
         'status_filter': status_filter,
     }
     return render(request, 'dashboard/index.html', context)
+
+
+@login_required
+def subcategory_view(request, subcategory):
+    return dashboard_view(request, subcategory=subcategory)

@@ -590,3 +590,76 @@ class PortfolioNewColumnsTests(TestCase):
         self.assertContains(resp_detail, 'Beta Contractors')
         self.assertContains(resp_detail, '50000.00')
         self.assertContains(resp_detail, '140000.00')
+
+
+class SubcategoryIntegrationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='subtester', password='password123')
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def test_all_19_subcategory_fields_mapped_to_exact_db_columns(self):
+        """Verify Property model maps all 19 subcategory fields to exact MySQL column names."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        self.assertEqual(len(SUBCATEGORY_MAP), 19)
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            field = Property._meta.get_field(cfg['field'])
+            self.assertEqual(field.db_column, cfg['db_column'])
+            self.assertTrue(field.null)
+            self.assertTrue(field.blank)
+
+    def test_main_categories_have_independent_links_and_dropdown_toggles(self):
+        """Verify the 5 main categories render both main link and independent dropdown toggle with all 19 subcategories."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        for main_key in ['ready_for_rehab', 'rehab', 'active', 'sale_pending', 'sold']:
+            self.assertContains(resp, f'?sheet={main_key}')
+        self.assertContains(resp, 'data-bs-toggle="dropdown"', count=5)
+        for sub_key in SUBCATEGORY_MAP:
+            self.assertContains(resp, f'subcategory={sub_key}')
+
+    def test_empty_subcategory_pages_show_no_data_message(self):
+        """Verify all 19 subcategory pages render 'No data is present in the database.' when empty."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            resp = self.client.get(reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}")
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'No data is present in the database.')
+
+            # Also test dedicated URL route /subcategory/<key>/
+            resp_url = self.client.get(reverse('subcategory_dashboard', kwargs={'subcategory': sub_key}))
+            self.assertEqual(resp_url.status_code, 200)
+            self.assertContains(resp_url, 'No data is present in the database.')
+
+    def test_subcategory_retrieves_only_matching_records_and_isolates_others(self):
+        """Verify populating a subcategory column retrieves matching records only in that subcategory."""
+        p1 = Property.objects.create(
+            property_address='111 Decision Pending Rd',
+            status='ReadyToRehab',
+            ready_for_rehab_decision_pending='Yes - Needs Review',
+        )
+        p2 = Property.objects.create(
+            property_address='222 Active ASIS St',
+            status='Active',
+            active_asis='ASIS Deal',
+        )
+
+        # Decision Pending subcategory shows p1 and not p2
+        resp1 = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab&subcategory=ready_for_rehab_decision_pending')
+        self.assertEqual(resp1.status_code, 200)
+        self.assertContains(resp1, '111 Decision Pending Rd')
+        self.assertContains(resp1, 'Yes - Needs Review')
+        self.assertNotContains(resp1, '222 Active ASIS St')
+
+        # Active ASIS subcategory shows p2 and not p1
+        resp2 = self.client.get(reverse('dashboard') + '?sheet=active&subcategory=active_asis')
+        self.assertEqual(resp2.status_code, 200)
+        self.assertContains(resp2, '222 Active ASIS St')
+        self.assertContains(resp2, 'ASIS Deal')
+        self.assertNotContains(resp2, '111 Decision Pending Rd')
+
+        # Other subcategories remain empty
+        resp3 = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab&subcategory=ready_for_rehab_seller_occupied')
+        self.assertEqual(resp3.status_code, 200)
+        self.assertContains(resp3, 'No data is present in the database.')

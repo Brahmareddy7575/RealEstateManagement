@@ -28,6 +28,31 @@ class Property(models.Model):
     RehabBudget = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, db_column='RehabBudget', verbose_name="Rehab Budget")
     SellerProceeds = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, db_column='SellerProceeds', verbose_name="Seller Proceeds")
 
+    # Existing Subcategory Columns in REAL_ESTATE_PORTFOLIO (VARCHAR(100) NULL)
+    ready_for_rehab_decision_pending = models.CharField(max_length=100, null=True, blank=True, db_column='Ready for Rehab_Decision Pending', verbose_name="Ready for Rehab - Decision Pending")
+    ready_for_rehab_seller_occupied = models.CharField(max_length=100, null=True, blank=True, db_column='Ready for Rehab_Seller Occupied', verbose_name="Ready for Rehab - Seller Occupied")
+    ready_for_rehab_touch_ups_ready = models.CharField(max_length=100, null=True, blank=True, db_column='Ready for Rehab_Touch-Ups Ready', verbose_name="Ready for Rehab - Touch-Ups Ready")
+    ready_for_rehab_asis_ready = models.CharField(max_length=100, null=True, blank=True, db_column='Ready for Rehab_ASIS Ready', verbose_name="Ready for Rehab - ASIS Ready")
+    ready_for_rehab_full_rehab_ready = models.CharField(max_length=100, null=True, blank=True, db_column='Ready for Rehab_Full Rehab Ready', verbose_name="Ready for Rehab - Full Rehab Ready")
+
+    rehab_full_rehab = models.CharField(max_length=100, null=True, blank=True, db_column='Rehab_Full Rehab', verbose_name="Rehab - Full Rehab")
+    rehab_touch_ups = models.CharField(max_length=100, null=True, blank=True, db_column='Rehab_Touch-Ups', verbose_name="Rehab - Touch-Ups")
+    rehab_asis = models.CharField(max_length=100, null=True, blank=True, db_column='Rehab_ASIS', verbose_name="Rehab - ASIS")
+
+    active_full_rehab = models.CharField(max_length=100, null=True, blank=True, db_column='Active_Full Rehab', verbose_name="Active - Full Rehab")
+    active_touch_ups = models.CharField(max_length=100, null=True, blank=True, db_column='Active_Touch-Ups', verbose_name="Active - Touch-Ups")
+    active_move_in_ready_coming_soon = models.CharField(max_length=100, null=True, blank=True, db_column='Active_Move-In Ready Coming Soon', verbose_name="Active - Move-In Ready Coming Soon")
+    active_asis = models.CharField(max_length=100, null=True, blank=True, db_column='Active_ASIS', verbose_name="Active - ASIS")
+    active_as_is_coming_soon = models.CharField(max_length=100, null=True, blank=True, db_column='Active_AS-IS Coming Soon', verbose_name="Active - AS-IS Coming Soon")
+
+    sold_rehab = models.CharField(max_length=100, null=True, blank=True, db_column='Sold_Rehab', verbose_name="Sold - Rehab")
+    sold_touch_ups = models.CharField(max_length=100, null=True, blank=True, db_column='Sold_Touch-Ups', verbose_name="Sold - Touch-Ups")
+    sold_asis = models.CharField(max_length=100, null=True, blank=True, db_column='Sold_ASIS', verbose_name="Sold - ASIS")
+
+    sale_pending_rehab = models.CharField(max_length=100, null=True, blank=True, db_column='Sale Pending_Rehab', verbose_name="Sale Pending - Rehab")
+    sale_pending_touch_ups = models.CharField(max_length=100, null=True, blank=True, db_column='Sale Pending_Touch-Ups', verbose_name="Sale Pending - Touch-Ups")
+    sale_pending_asis = models.CharField(max_length=100, null=True, blank=True, db_column='Sale Pending_ASIS', verbose_name="Sale Pending - ASIS")
+
     class Meta:
         db_table = 'REAL_ESTATE_PORTFOLIO'
         verbose_name = 'Property'

@@ -412,6 +412,48 @@ SHEET_CONFIGS = {
 }
 
 
+SUBCATEGORIES_BY_SHEET = {
+    'ready_for_rehab': [
+        {'key': 'ready_for_rehab_decision_pending', 'name': 'Decision Pending', 'field': 'ready_for_rehab_decision_pending', 'db_column': 'Ready for Rehab_Decision Pending'},
+        {'key': 'ready_for_rehab_seller_occupied', 'name': 'Seller Occupied', 'field': 'ready_for_rehab_seller_occupied', 'db_column': 'Ready for Rehab_Seller Occupied'},
+        {'key': 'ready_for_rehab_touch_ups_ready', 'name': 'Touch-Ups Ready', 'field': 'ready_for_rehab_touch_ups_ready', 'db_column': 'Ready for Rehab_Touch-Ups Ready'},
+        {'key': 'ready_for_rehab_asis_ready', 'name': 'ASIS Ready', 'field': 'ready_for_rehab_asis_ready', 'db_column': 'Ready for Rehab_ASIS Ready'},
+        {'key': 'ready_for_rehab_full_rehab_ready', 'name': 'Full Rehab Ready', 'field': 'ready_for_rehab_full_rehab_ready', 'db_column': 'Ready for Rehab_Full Rehab Ready'},
+    ],
+    'rehab': [
+        {'key': 'rehab_full_rehab', 'name': 'Full Rehab', 'field': 'rehab_full_rehab', 'db_column': 'Rehab_Full Rehab'},
+        {'key': 'rehab_touch_ups', 'name': 'Touch-Ups', 'field': 'rehab_touch_ups', 'db_column': 'Rehab_Touch-Ups'},
+        {'key': 'rehab_asis', 'name': 'ASIS', 'field': 'rehab_asis', 'db_column': 'Rehab_ASIS'},
+    ],
+    'active': [
+        {'key': 'active_full_rehab', 'name': 'Full Rehab', 'field': 'active_full_rehab', 'db_column': 'Active_Full Rehab'},
+        {'key': 'active_touch_ups', 'name': 'Touch-Ups', 'field': 'active_touch_ups', 'db_column': 'Active_Touch-Ups'},
+        {'key': 'active_move_in_ready_coming_soon', 'name': 'Move-In Ready Coming Soon', 'field': 'active_move_in_ready_coming_soon', 'db_column': 'Active_Move-In Ready Coming Soon'},
+        {'key': 'active_asis', 'name': 'ASIS', 'field': 'active_asis', 'db_column': 'Active_ASIS'},
+        {'key': 'active_as_is_coming_soon', 'name': 'AS-IS Coming Soon', 'field': 'active_as_is_coming_soon', 'db_column': 'Active_AS-IS Coming Soon'},
+    ],
+    'sold': [
+        {'key': 'sold_rehab', 'name': 'Rehab', 'field': 'sold_rehab', 'db_column': 'Sold_Rehab'},
+        {'key': 'sold_touch_ups', 'name': 'Touch-Ups', 'field': 'sold_touch_ups', 'db_column': 'Sold_Touch-Ups'},
+        {'key': 'sold_asis', 'name': 'ASIS', 'field': 'sold_asis', 'db_column': 'Sold_ASIS'},
+    ],
+    'sale_pending': [
+        {'key': 'sale_pending_rehab', 'name': 'Rehab', 'field': 'sale_pending_rehab', 'db_column': 'Sale Pending_Rehab'},
+        {'key': 'sale_pending_touch_ups', 'name': 'Touch-Ups', 'field': 'sale_pending_touch_ups', 'db_column': 'Sale Pending_Touch-Ups'},
+        {'key': 'sale_pending_asis', 'name': 'ASIS', 'field': 'sale_pending_asis', 'db_column': 'Sale Pending_ASIS'},
+    ],
+}
+
+SUBCATEGORY_MAP = {}
+for _sheet_key, _subs in SUBCATEGORIES_BY_SHEET.items():
+    for _sub in _subs:
+        SUBCATEGORY_MAP[_sub['key']] = {
+            **_sub,
+            'sheet_key': _sheet_key,
+            'full_name': f"{SHEET_CONFIGS[_sheet_key]['name']} - {_sub['name']}",
+        }
+
+
 def get_valid_sheet_key(key):
     """Normalize a sheet key or slug to a valid SHEET_CONFIGS key. Returns None if invalid."""
     if not key:

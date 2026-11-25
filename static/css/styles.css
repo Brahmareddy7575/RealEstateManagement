@@ -179,6 +179,33 @@ body {
     color: #ffffff !important;
 }
 
+.sheet-nav-group {
+    display: inline-flex;
+    align-items: stretch;
+}
+
+.sheet-nav-main-link {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-right: none !important;
+}
+
+.sheet-nav-dropdown-toggle {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    padding: 8px 10px !important;
+    border-left: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+.sheet-nav-dropdown-toggle.active {
+    border-left-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.sheet-subnav-menu {
+    min-width: 240px;
+    z-index: 1050;
+}
+
 /* Dedicated Actions Column Styling */
 .table-spreadsheet thead th.action-header,
 .table-spreadsheet tbody td.action-cell {

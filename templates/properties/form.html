@@ -42,8 +42,8 @@
 
                 <!-- Crew & Construction -->
                 <div class="col-md-4">
-                    <label for="id_crew_name" class="form-label fw-bold">Crew / Contractor</label>
-                    {{ form.crew_name }}
+                    <label for="id_Crew" class="form-label fw-bold">Crew / Contractor</label>
+                    {{ form.Crew }}
                 </div>
                 <div class="col-md-4">
                     <label for="id_rehab_type" class="form-label fw-bold">Rehab Type / Subcategory</label>
@@ -98,10 +98,10 @@
 
                 <!-- Rehab & ARV -->
                 <div class="col-md-6">
-                    <label for="id_rehab_cost" class="form-label">Rehab Budget / Cost ($)</label>
-                    {{ form.rehab_cost }}
-                    {% if form.rehab_cost.errors %}
-                        <div class="text-danger small mt-1">{% for error in form.rehab_cost.errors %}{{ error }}{% endfor %}</div>
+                    <label for="id_RehabBudget" class="form-label">Rehab Budget ($)</label>
+                    {{ form.RehabBudget }}
+                    {% if form.RehabBudget.errors %}
+                        <div class="text-danger small mt-1">{% for error in form.RehabBudget.errors %}{{ error }}{% endfor %}</div>
                     {% endif %}
                 </div>
                 <div class="col-md-6">
@@ -133,6 +133,13 @@
                     {{ form.sell_date }}
                     {% if form.sell_date.errors %}
                         <div class="text-danger small mt-1">{% for error in form.sell_date.errors %}{{ error }}{% endfor %}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label for="id_SellerProceeds" class="form-label">Seller Proceeds ($)</label>
+                    {{ form.SellerProceeds }}
+                    {% if form.SellerProceeds.errors %}
+                        <div class="text-danger small mt-1">{% for error in form.SellerProceeds.errors %}{{ error }}{% endfor %}</div>
                     {% endif %}
                 </div>
 

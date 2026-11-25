@@ -19,7 +19,8 @@ class PropertyForm(forms.ModelForm):
             'llc_name', 'property_address', 'status',
             'buy_date', 'buy_title', 'seller',
             'price', 'lender', 'lender_part', 'buyer_part', 'lending',
-            'arv', 'sell_title', 'sale_price', 'sell_date', 'x_price'
+            'arv', 'sell_title', 'sale_price', 'sell_date', 'x_price',
+            'Crew', 'RehabBudget', 'SellerProceeds'
         ]
         widgets = {
             'llc_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter LLC Name'}),
@@ -38,6 +39,9 @@ class PropertyForm(forms.ModelForm):
             'sale_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'sell_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'x_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+            'Crew': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Crew'}),
+            'RehabBudget': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+            'SellerProceeds': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -106,6 +110,9 @@ STANDARD_WIDGETS = {
     'sale_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
     'sell_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
     'rehab_cost': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+    'Crew': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Crew'}),
+    'RehabBudget': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+    'SellerProceeds': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
 }
 
 class BaseSheetPropertyForm(forms.ModelForm):
@@ -276,7 +283,8 @@ class PortfolioPropertyForm(BaseSheetPropertyForm):
         fields = [
             'property_address', 'llc_name', 'buy_date', 'buy_title', 'sell_title',
             'seller', 'lender', 'status', 'price', 'x_price', 'arv', 'lending',
-            'buyer_part', 'lender_part', 'sell_date', 'sale_price'
+            'buyer_part', 'lender_part', 'sell_date', 'sale_price',
+            'Crew', 'RehabBudget', 'SellerProceeds'
         ]
         widgets = {
             'property_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Enter property address'}),
@@ -295,6 +303,9 @@ class PortfolioPropertyForm(BaseSheetPropertyForm):
             'lending': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'buyer_part': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
             'lender_part': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+            'Crew': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Crew'}),
+            'RehabBudget': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
+            'SellerProceeds': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
         }
 
 

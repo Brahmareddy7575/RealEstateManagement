@@ -525,3 +525,68 @@ class AsisSheetsTests(TestCase):
         self.assertEqual(resp_pen.status_code, 302)
         prop_pen = Property.objects.get(property_address='602 Created ASIS Pending')
         self.assertEqual(prop_pen.status, 'ASIS Pending')
+
+
+class PortfolioNewColumnsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='porttester', password='password123')
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def test_fields_are_nullable_and_optional(self):
+        """Verify Crew, RehabBudget, and SellerProceeds can be left empty."""
+        resp = self.client.post(reverse('sheet_property_add', kwargs={'sheet': 'portfolio'}), {
+            'property_address': '700 Optional Fields Ave',
+            'status': 'Active',
+        })
+        self.assertEqual(resp.status_code, 302)
+        prop = Property.objects.get(property_address='700 Optional Fields Ave')
+        self.assertIsNone(prop.Crew)
+        self.assertIsNone(prop.RehabBudget)
+        self.assertIsNone(prop.SellerProceeds)
+
+    def test_add_edit_and_display_new_portfolio_columns(self):
+        """Verify entering, editing, saving, and displaying Crew, RehabBudget, and SellerProceeds."""
+        resp_add = self.client.post(reverse('sheet_property_add', kwargs={'sheet': 'portfolio'}), {
+            'property_address': '701 Full Fields Blvd',
+            'status': 'Active',
+            'Crew': 'Alpha Builders',
+            'RehabBudget': '45000.50',
+            'SellerProceeds': '125000.75',
+        })
+        self.assertEqual(resp_add.status_code, 302)
+        prop = Property.objects.get(property_address='701 Full Fields Blvd')
+        self.assertEqual(prop.Crew, 'Alpha Builders')
+        self.assertEqual(str(prop.RehabBudget), '45000.50')
+        self.assertEqual(str(prop.SellerProceeds), '125000.75')
+
+        # Verify Portfolio dashboard table displays headers and values
+        resp_dash = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+        self.assertEqual(resp_dash.status_code, 200)
+        self.assertContains(resp_dash, 'Crew')
+        self.assertContains(resp_dash, 'RehabBudget')
+        self.assertContains(resp_dash, 'SellerProceeds')
+        self.assertContains(resp_dash, 'Alpha Builders')
+        self.assertContains(resp_dash, '$45,000.50')
+        self.assertContains(resp_dash, '$125,000.75')
+
+        # Edit through Portfolio change view
+        resp_edit = self.client.post(reverse('sheet_property_change', kwargs={'sheet': 'portfolio', 'pk': prop.pk}), {
+            'property_address': '701 Full Fields Blvd',
+            'status': 'Sold',
+            'Crew': 'Beta Contractors',
+            'RehabBudget': '50000.00',
+            'SellerProceeds': '140000.00',
+        })
+        self.assertEqual(resp_edit.status_code, 302)
+        prop.refresh_from_db()
+        self.assertEqual(prop.Crew, 'Beta Contractors')
+        self.assertEqual(str(prop.RehabBudget), '50000.00')
+        self.assertEqual(str(prop.SellerProceeds), '140000.00')
+
+        # Verify detail view shows the updated fields
+        resp_detail = self.client.get(reverse('property_detail', kwargs={'pk': prop.pk}))
+        self.assertEqual(resp_detail.status_code, 200)
+        self.assertContains(resp_detail, 'Beta Contractors')
+        self.assertContains(resp_detail, '50000.00')
+        self.assertContains(resp_detail, '140000.00')

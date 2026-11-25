@@ -59,6 +59,8 @@ def dashboard_view(request):
         queryset = queryset.filter(llc_name__icontains=q_llc)
     if q_addr:
         queryset = queryset.filter(property_address__icontains=q_addr)
+    if q_crew:
+        queryset = queryset.filter(Crew__icontains=q_crew)
     if q_general:
         queryset = queryset.filter(
             Q(llc_name__icontains=q_general) |
@@ -67,7 +69,8 @@ def dashboard_view(request):
             Q(lender__icontains=q_general) |
             Q(buy_title__icontains=q_general) |
             Q(sell_title__icontains=q_general) |
-            Q(status__icontains=q_general)
+            Q(status__icontains=q_general) |
+            Q(Crew__icontains=q_general)
         ).distinct()
 
     # Determine allowed sorting fields based on existing model fields

@@ -128,7 +128,7 @@
                 <div class="row g-3">
                     <div class="col-md-3">
                         <div class="text-muted small text-uppercase">Crew / Contractor</div>
-                        <div class="fw-semibold text-dark">{{ property.crew_name|default:"-" }}</div>
+                        <div class="fw-semibold text-dark">{{ property.Crew|default:"-" }}</div>
                     </div>
                     <div class="col-md-3">
                         <div class="text-muted small text-uppercase">Rehab Type / Subcategory</div>
@@ -144,7 +144,7 @@
                     </div>
                     <div class="col-md-3">
                         <div class="text-muted small text-uppercase">Rehab Budget</div>
-                        <div class="fw-semibold text-dark">{% if property.rehab_budget %}${{ property.rehab_budget }}{% else %}-{% endif %}</div>
+                        <div class="fw-semibold text-dark">{% if property.RehabBudget is not None %}${{ property.RehabBudget }}{% else %}-{% endif %}</div>
                     </div>
                     <div class="col-md-3">
                         <div class="text-muted small text-uppercase">ARV</div>
@@ -172,6 +172,10 @@
                     <div class="col-md-3">
                         <div class="text-muted small text-uppercase">Sale / Sell Date</div>
                         <div class="fw-semibold text-dark">{% if property.sale_date %}{{ property.sale_date|date:'m/d/Y' }}{% else %}-{% endif %}</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted small text-uppercase">Seller Proceeds</div>
+                        <div class="fw-semibold text-dark">{% if property.SellerProceeds is not None %}${{ property.SellerProceeds }}{% else %}-{% endif %}</div>
                     </div>
                 </div>
             </div>

@@ -38,11 +38,15 @@ SHEET_CONFIGS = {
             {'header': 'LenderPart', 'field': 'lender_part', 'type': 'currency', 'width': 13, 'align': 'right'},
             {'header': 'SaleDate', 'field': 'sell_date', 'type': 'date', 'width': 13, 'align': 'center'},
             {'header': 'SalePrice', 'field': 'sale_price', 'type': 'currency', 'width': 18, 'align': 'right'},
+            {'header': 'Crew', 'field': 'Crew', 'type': 'text', 'width': 18, 'align': 'left'},
+            {'header': 'RehabBudget', 'field': 'RehabBudget', 'type': 'currency', 'width': 16, 'align': 'right'},
+            {'header': 'SellerProceeds', 'field': 'SellerProceeds', 'type': 'currency', 'width': 16, 'align': 'right'},
         ],
         'form_fields': [
             'property_address', 'llc_name', 'buy_date', 'buy_title', 'sell_title',
             'seller', 'lender', 'status', 'price', 'x_price', 'arv', 'lending',
-            'buyer_part', 'lender_part', 'sell_date', 'sale_price'
+            'buyer_part', 'lender_part', 'sell_date', 'sale_price',
+            'Crew', 'RehabBudget', 'SellerProceeds'
         ],
         'field_labels': {
             'PropertyID': 'PropertyID',
@@ -62,6 +66,9 @@ SHEET_CONFIGS = {
             'lending': 'Lending',
             'buyer_part': 'BuyerPart',
             'lender_part': 'LenderPart',
+            'Crew': 'Crew',
+            'RehabBudget': 'RehabBudget',
+            'SellerProceeds': 'SellerProceeds',
         }
     },
     'buy_pending': {

@@ -663,3 +663,48 @@ class SubcategoryIntegrationTests(TestCase):
         resp3 = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab&subcategory=ready_for_rehab_seller_occupied')
         self.assertEqual(resp3.status_code, 200)
         self.assertContains(resp3, 'No data is present in the database.')
+
+    def test_portfolio_table_displays_all_19_subcategory_columns_in_exact_order(self):
+        """Verify Portfolio table renders all 19 subcategory column headers in the exact specified order."""
+        expected_headers = [
+            'Ready for Rehab_Decision Pending',
+            'Ready for Rehab_Seller Occupied',
+            'Ready for Rehab_Touch-Ups Ready',
+            'Ready for Rehab_ASIS Ready',
+            'Ready for Rehab_Full Rehab Ready',
+            'Rehab_Full Rehab',
+            'Rehab_Touch-Ups',
+            'Rehab_ASIS',
+            'Active_Full Rehab',
+            'Active_Touch-Ups',
+            'Active_Move-In Ready Coming Soon',
+            'Active_ASIS',
+            'Active_AS-IS Coming Soon',
+            'Sold_Rehab',
+            'Sold_Touch-Ups',
+            'Sold_ASIS',
+            'Sale Pending_Rehab',
+            'Sale Pending_Touch-Ups',
+            'Sale Pending_ASIS',
+        ]
+        Property.objects.create(
+            property_address='333 Portfolio Subcol Test Ave',
+            status='Active',
+            ready_for_rehab_decision_pending='Pending Check',
+            sale_pending_asis='ASIS Offer',
+        )
+        resp = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+        self.assertEqual(resp.status_code, 200)
+        rendered_headers = [col['header'] for col in resp.context['header_columns']]
+        self.assertEqual(rendered_headers[-19:], expected_headers)
+        html = resp.content.decode('utf-8')
+        thead_start = html.find('<thead')
+        thead_end = html.find('</thead>')
+        thead_html = html[thead_start:thead_end]
+        pos = 0
+        for header in expected_headers:
+            idx = thead_html.find(header, pos)
+            self.assertNotEqual(idx, -1, f"Missing header '{header}' in Portfolio table")
+            pos = idx + len(header)
+        self.assertContains(resp, 'Pending Check')
+        self.assertContains(resp, 'ASIS Offer')

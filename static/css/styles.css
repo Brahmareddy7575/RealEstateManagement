@@ -216,9 +216,9 @@ body {
 }
 
 /* Hide browser-native password reveal/clear icons (e.g., Microsoft Edge) */
-.password-field::-ms-reveal,
-.password-field::-ms-clear {
-    display: none;
+input.password-field::-ms-reveal,
+input.password-field::-ms-clear {
+    display: none !important;
 }
 
 .password-toggle-btn {

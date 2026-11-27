@@ -4,7 +4,11 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Real Estate Management App Loaded.');
 
     document.querySelectorAll('.password-toggle-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
+        if (btn.dataset.toggleBound === 'true') return;
+        btn.dataset.toggleBound = 'true';
+
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
             const targetId = btn.getAttribute('data-target');
             const input = targetId ? document.getElementById(targetId) : btn.parentElement.querySelector('input');
             if (!input) return;

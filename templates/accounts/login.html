@@ -30,9 +30,14 @@
                     </div>
                     <div class="mb-3">
                         <label for="id_password" class="form-label">Password</label>
-                        <input type="password" name="password" id="id_password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" placeholder="Enter password" required>
+                        <div class="password-input-wrapper">
+                            <input type="password" name="password" id="id_password" class="form-control password-field {% if form.password.errors %}is-invalid{% endif %}" placeholder="Enter password" required>
+                            <button type="button" class="password-toggle-btn" data-target="id_password" aria-label="Show password" title="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                         {% if form.password.errors %}
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback d-block">
                                 {% for error in form.password.errors %}{{ error }}{% endfor %}
                             </div>
                         {% endif %}

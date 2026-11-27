@@ -138,3 +138,19 @@ class AccountTests(TestCase):
         self.assertNotContains(response, '<input type="text" name="q"')
         self.assertNotContains(response, '<button type="submit" class="btn btn-sm btn-dark flex-grow-1">Search</button>')
         self.assertNotContains(response, 'Clear</a>')
+
+    def test_login_page_has_password_toggle(self):
+        anon = Client()
+        response = anon.get(reverse('login'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'type="password"')
+        self.assertContains(response, 'class="password-toggle-btn"')
+        self.assertContains(response, 'data-target="id_password"')
+        self.assertContains(response, 'bi-eye')
+
+        # Authentication still works properly
+        login_resp = anon.post(reverse('login'), {
+            'username': 'regularjoe',
+            'password': 'password123',
+        })
+        self.assertEqual(login_resp.status_code, 302)

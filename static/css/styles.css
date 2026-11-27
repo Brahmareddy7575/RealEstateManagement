@@ -215,6 +215,12 @@ body {
     padding-right: 2.6rem;
 }
 
+/* Hide browser-native password reveal/clear icons (e.g., Microsoft Edge) */
+.password-field::-ms-reveal,
+.password-field::-ms-clear {
+    display: none;
+}
+
 .password-toggle-btn {
     position: absolute;
     right: 0.65rem;

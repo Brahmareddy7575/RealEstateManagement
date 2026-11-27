@@ -144,9 +144,9 @@ class AccountTests(TestCase):
         response = anon.get(reverse('login'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'type="password"')
-        self.assertContains(response, 'class="password-toggle-btn"')
-        self.assertContains(response, 'data-target="id_password"')
-        self.assertContains(response, 'bi-eye')
+        self.assertContains(response, 'class="password-toggle-btn"', count=1)
+        self.assertContains(response, 'data-target="id_password"', count=1)
+        self.assertContains(response, 'bi-eye', count=1)
 
         # Authentication still works properly
         login_resp = anon.post(reverse('login'), {

@@ -708,3 +708,21 @@ class SubcategoryIntegrationTests(TestCase):
             pos = idx + len(header)
         self.assertContains(resp, 'Pending Check')
         self.assertContains(resp, 'ASIS Offer')
+
+    def test_five_sheets_display_property_address_header_and_clickable_link(self):
+        """Verify Ready for Rehab, Rehab, Close To Finish, Active, and Sale Pending display Property Address header and clickable address."""
+        cases = [
+            ('ready_for_rehab', 'ReadyToRehab', '101 Ready Rehab Rd'),
+            ('rehab', 'Rehab', '202 Rehab Progress St'),
+            ('close_to_finish', 'CloseToFinish', '303 Close Finish Blvd'),
+            ('active', 'Active', '404 Active Market Ave'),
+            ('sale_pending', 'Sale Pending', '505 Sale Pending Ln'),
+        ]
+        for sheet_key, status_val, addr in cases:
+            prop = Property.objects.create(property_address=addr, status=status_val)
+            resp = self.client.get(reverse('dashboard') + f'?sheet={sheet_key}')
+            self.assertEqual(resp.status_code, 200)
+            headers = [col['header'] for col in resp.context['header_columns']]
+            self.assertIn('Property Address', headers, f"Sheet '{sheet_key}' missing 'Property Address' header")
+            self.assertContains(resp, addr)
+            self.assertContains(resp, reverse('property_detail', kwargs={'pk': prop.pk}))

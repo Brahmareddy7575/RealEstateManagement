@@ -867,3 +867,7 @@ class SubcategoryIntegrationTests(TestCase):
             self.assertContains(resp, '<span class="badge bg-primary fs-6">0 Records</span>')
             self.assertContains(resp, 'btn btn-sm btn-success fw-semibold shadow-sm')
             self.assertContains(resp, f"Add Property to {cfg['full_name']}")
+            self.assertNotIn('_', cfg['full_name'])
+            if cfg['sheet_key'] == 'active':
+                self.assertNotContains(resp, 'Active - Active')
+                self.assertEqual(cfg['full_name'], cfg['name'])

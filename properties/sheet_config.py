@@ -454,11 +454,18 @@ SUBCATEGORIES_BY_SHEET = {
 
 SUBCATEGORY_MAP = {}
 for _sheet_key, _subs in SUBCATEGORIES_BY_SHEET.items():
+    _parent_name = SHEET_CONFIGS[_sheet_key]['name']
     for _sub in _subs:
+        _clean_name = _sub['name'].replace('_', ' ')
+        if _clean_name.lower().startswith(_parent_name.lower() + ' '):
+            _full_name = _clean_name
+        else:
+            _full_name = f"{_parent_name} - {_clean_name}"
         SUBCATEGORY_MAP[_sub['key']] = {
             **_sub,
+            'name': _clean_name,
             'sheet_key': _sheet_key,
-            'full_name': f"{SHEET_CONFIGS[_sheet_key]['name']} - {_sub['name']}",
+            'full_name': _full_name,
         }
 
 

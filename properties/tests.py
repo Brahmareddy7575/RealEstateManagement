@@ -874,3 +874,66 @@ class SubcategoryIntegrationTests(TestCase):
             if cfg['sheet_key'] == 'ready_for_rehab':
                 self.assertNotContains(resp, 'ReadyToRehab -')
                 self.assertEqual(cfg['full_name'], cfg['name'])
+
+    def test_portfolio_add_edit_delete_syncs_all_19_subcategories(self):
+        """Verify adding, editing, and deleting in Portfolio automatically syncs all 19 subcategory views and counts."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        portfolio_add_url = reverse('sheet_property_add', kwargs={'sheet': 'portfolio'})
+        created_props = []
+
+        # 1. Add a property in Portfolio with each of the 19 subcategory Status values
+        for idx, (sub_key, cfg) in enumerate(SUBCATEGORY_MAP.items(), start=1):
+            status_val = cfg['status_values'][0]
+            addr = f'{idx}50 Portfolio Sync Blvd'
+            resp = self.client.post(portfolio_add_url, {
+                'property_address': addr,
+                'llc_name': f'Sync LLC {idx}',
+                'status': status_val,
+                'price': '150000.00',
+            })
+            self.assertEqual(resp.status_code, 302)
+            prop = Property.objects.get(property_address=addr)
+            created_props.append((prop, sub_key, cfg))
+
+            # Appears in Portfolio with matching PropertyID
+            resp_port = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+            self.assertContains(resp_port, addr)
+            self.assertContains(resp_port, str(prop.PropertyID))
+
+            # Automatically appears in matching subcategory with same PropertyID and dynamic count '1 Records'
+            sub_url = reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}"
+            resp_sub = self.client.get(sub_url)
+            self.assertEqual(resp_sub.status_code, 200)
+            self.assertContains(resp_sub, addr)
+            self.assertContains(resp_sub, str(prop.PropertyID))
+            self.assertContains(resp_sub, '<span class="badge bg-primary fs-6">1 Records</span>')
+
+        # 2. Edit first property's Status in Portfolio -> moves from old subcategory to new subcategory
+        prop0, old_sub_key, old_cfg = created_props[0]
+        new_sub_key = 'sale_pending_asis'
+        new_cfg = SUBCATEGORY_MAP[new_sub_key]
+        resp_edit = self.client.post(
+            reverse('sheet_property_change', kwargs={'sheet': 'portfolio', 'pk': prop0.pk}),
+            {
+                'property_address': prop0.property_address,
+                'llc_name': prop0.llc_name,
+                'status': 'Sale Pending_ASIS',
+                'price': '150000.00',
+            },
+        )
+        self.assertEqual(resp_edit.status_code, 302)
+        resp_old_sub = self.client.get(reverse('dashboard') + f"?sheet={old_cfg['sheet_key']}&subcategory={old_sub_key}")
+        self.assertNotContains(resp_old_sub, prop0.property_address)
+        self.assertContains(resp_old_sub, '<span class="badge bg-primary fs-6">0 Records</span>')
+
+        resp_new_sub = self.client.get(reverse('dashboard') + f"?sheet={new_cfg['sheet_key']}&subcategory={new_sub_key}")
+        self.assertContains(resp_new_sub, prop0.property_address)
+        self.assertContains(resp_new_sub, '<span class="badge bg-primary fs-6">2 Records</span>')
+
+        # 3. Delete from Portfolio -> removed from Portfolio and from subcategory
+        resp_del = self.client.post(reverse('sheet_property_delete', kwargs={'sheet': 'portfolio', 'pk': prop0.pk}))
+        self.assertEqual(resp_del.status_code, 302)
+        self.assertFalse(Property.objects.filter(pk=prop0.pk).exists())
+        resp_new_sub_after = self.client.get(reverse('dashboard') + f"?sheet={new_cfg['sheet_key']}&subcategory={new_sub_key}")
+        self.assertNotContains(resp_new_sub_after, prop0.property_address)
+        self.assertContains(resp_new_sub_after, '<span class="badge bg-primary fs-6">1 Records</span>')

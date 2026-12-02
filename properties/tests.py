@@ -390,13 +390,13 @@ class StatusColumnTests(TestCase):
         add_url = reverse('sheet_property_add', kwargs={'sheet': 'buy_pending'})
         resp = self.client.post(add_url, {
             'property_address': '888 Add Status St',
-            'status': 'Ready for Rehab_Full Rehab Ready',
+            'status': 'Full Rehab Ready',
             'llc_name': 'Add Status LLC',
             'price': '320000.00',
         })
         self.assertEqual(resp.status_code, 302)
         prop = Property.objects.get(property_address='888 Add Status St')
-        self.assertEqual(prop.status, 'Ready for Rehab_Full Rehab Ready')
+        self.assertEqual(prop.status, 'Full Rehab Ready')
 
     def test_sheet_change_form_updates_status_dropdown_and_moves_category(self):
         """Verify updating a property's status moves it to the new category and subcategory."""
@@ -408,12 +408,12 @@ class StatusColumnTests(TestCase):
         edit_url = reverse('sheet_property_change', kwargs={'sheet': 'active', 'pk': prop.pk})
         resp = self.client.post(edit_url, {
             'property_address': '999 Edit Status St',
-            'status': 'Sale Pending_ASIS',
+            'status': 'Sale Pending ASIS',
             'price': '210000.00',
         })
         self.assertEqual(resp.status_code, 302)
         prop.refresh_from_db()
-        self.assertEqual(prop.status, 'Sale Pending_ASIS')
+        self.assertEqual(prop.status, 'Sale Pending ASIS')
 
         # Appears in Sale Pending main & ASIS subcategory, not Active
         resp_old = self.client.get(reverse('dashboard') + '?sheet=active')
@@ -742,7 +742,7 @@ class SubcategoryIntegrationTests(TestCase):
             self.assertIn('PropertyID', [col['header'] for col in r.context['header_columns']])
 
         # Clicking main category ReadyToRehab shows both ReadyToRehab and Ready for Rehab subcategory records
-        Property.objects.create(property_address='123 Sub Ready St', status='Ready for Rehab_Full Rehab Ready')
+        Property.objects.create(property_address='123 Sub Ready St', status='Full Rehab Ready')
         resp_main = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab')
         self.assertContains(resp_main, '123 Sub Ready St')
 
@@ -750,7 +750,7 @@ class SubcategoryIntegrationTests(TestCase):
         add_sub_url = reverse('sheet_property_add', kwargs={'sheet': 'ready_for_rehab'}) + '?subcategory=ready_for_rehab_full_rehab_ready'
         resp_add_get = self.client.get(add_sub_url)
         self.assertEqual(resp_add_get.status_code, 200)
-        self.assertEqual(resp_add_get.context['form'].initial.get('status'), 'Ready for Rehab_Full Rehab Ready')
+        self.assertEqual(resp_add_get.context['form'].initial.get('status'), 'Full Rehab Ready')
 
     def test_subcategory_dropdown_display_labels_without_underscores(self):
         """Verify Rehab, Active, Sold, and Sale Pending dropdowns display space-separated labels while keeping DB Status values."""
@@ -783,11 +783,11 @@ class SubcategoryIntegrationTests(TestCase):
             self.assertNotIn('_', cfg['name'], f"Navbar label '{cfg['name']}' must not contain underscores")
             self.assertNotIn('_', cfg['full_name'], f"Page heading '{cfg['full_name']}' must not contain underscores")
         choice_dict = dict(STATUS_CHOICES)
-        self.assertEqual(choice_dict['Ready for Rehab_Decision Pending'], 'Ready for Rehab Decision Pending')
-        self.assertEqual(choice_dict['Rehab_Full Rehab'], 'Rehab Full Rehab')
-        self.assertEqual(choice_dict['Active_AS-IS Coming Soon'], 'Active AS-IS Coming Soon')
-        self.assertEqual(choice_dict['Sold_Touch-Ups'], 'Sold Touch-Ups')
-        self.assertEqual(choice_dict['Sale Pending_ASIS'], 'Sale Pending ASIS')
+        self.assertEqual(choice_dict['Decision Pending'], 'Decision Pending')
+        self.assertEqual(choice_dict['Rehab Full Rehab'], 'Rehab Full Rehab')
+        self.assertEqual(choice_dict['Active AS-IS Coming Soon'], 'Active AS-IS Coming Soon')
+        self.assertEqual(choice_dict['Sold Touch-Ups'], 'Sold Touch-Ups')
+        self.assertEqual(choice_dict['Sale Pending ASIS'], 'Sale Pending ASIS')
 
     def test_add_edit_delete_across_all_19_subcategories(self):
         """Verify Add (with status preselection & redirect), Edit (status move), and Delete work in all 19 subcategories."""
@@ -917,7 +917,7 @@ class SubcategoryIntegrationTests(TestCase):
             {
                 'property_address': prop0.property_address,
                 'llc_name': prop0.llc_name,
-                'status': 'Sale Pending_ASIS',
+                'status': 'Sale Pending ASIS',
                 'price': '150000.00',
             },
         )

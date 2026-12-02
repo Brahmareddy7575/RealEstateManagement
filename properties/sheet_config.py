@@ -422,33 +422,33 @@ SHEET_CONFIGS = {
 
 SUBCATEGORIES_BY_SHEET = {
     'ready_for_rehab': [
-        {'key': 'ready_for_rehab_decision_pending', 'name': 'Decision Pending', 'status_values': ['Ready for Rehab_Decision Pending', 'Ready to Rehab_Decision Pending', 'ReadyToRehab_Decision Pending']},
-        {'key': 'ready_for_rehab_seller_occupied', 'name': 'Seller Occupied', 'status_values': ['Ready for Rehab_Seller Occupied', 'Ready to Rehab_Seller Occupied', 'ReadyToRehab_Seller Occupied']},
-        {'key': 'ready_for_rehab_touch_ups_ready', 'name': 'Touch-Ups Ready', 'status_values': ['Ready for Rehab_Touch-Ups Ready', 'Ready to Rehab_Touch-Ups Ready', 'ReadyToRehab_Touch-Ups Ready']},
-        {'key': 'ready_for_rehab_asis_ready', 'name': 'ASIS Ready', 'status_values': ['Ready for Rehab_ASIS Ready', 'Ready to Rehab_ASIS Ready', 'ReadyToRehab_ASIS Ready']},
-        {'key': 'ready_for_rehab_full_rehab_ready', 'name': 'Full Rehab Ready', 'status_values': ['Ready for Rehab_Full Rehab Ready', 'Ready to Rehab_Full Rehab Ready', 'ReadyToRehab_Full Rehab Ready']},
+        {'key': 'ready_for_rehab_decision_pending', 'name': 'Decision Pending', 'status_values': ['Decision Pending', 'Ready for Rehab Decision Pending', 'Ready for Rehab_Decision Pending', 'Ready to Rehab_Decision Pending', 'ReadyToRehab_Decision Pending']},
+        {'key': 'ready_for_rehab_seller_occupied', 'name': 'Seller Occupied', 'status_values': ['Seller Occupied', 'Ready for Rehab Seller Occupied', 'Ready for Rehab_Seller Occupied', 'Ready to Rehab_Seller Occupied', 'ReadyToRehab_Seller Occupied']},
+        {'key': 'ready_for_rehab_touch_ups_ready', 'name': 'Touch-Ups Ready', 'status_values': ['Touch-Ups Ready', 'Ready for Rehab Touch-Ups Ready', 'Ready for Rehab_Touch-Ups Ready', 'Ready to Rehab_Touch-Ups Ready', 'ReadyToRehab_Touch-Ups Ready']},
+        {'key': 'ready_for_rehab_asis_ready', 'name': 'ASIS Ready', 'status_values': ['ASIS Ready', 'Ready for Rehab ASIS Ready', 'Ready for Rehab_ASIS Ready', 'Ready to Rehab_ASIS Ready', 'ReadyToRehab_ASIS Ready']},
+        {'key': 'ready_for_rehab_full_rehab_ready', 'name': 'Full Rehab Ready', 'status_values': ['Full Rehab Ready', 'Ready for Rehab Full Rehab Ready', 'Ready for Rehab_Full Rehab Ready', 'Ready to Rehab_Full Rehab Ready', 'ReadyToRehab_Full Rehab Ready']},
     ],
     'rehab': [
-        {'key': 'rehab_full_rehab', 'name': 'Rehab Full Rehab', 'status_values': ['Rehab_Full Rehab']},
-        {'key': 'rehab_touch_ups', 'name': 'Rehab Touch-Ups', 'status_values': ['Rehab_Touch-Ups']},
-        {'key': 'rehab_asis', 'name': 'Rehab ASIS', 'status_values': ['Rehab_ASIS']},
+        {'key': 'rehab_full_rehab', 'name': 'Rehab Full Rehab', 'status_values': ['Rehab Full Rehab', 'Rehab_Full Rehab']},
+        {'key': 'rehab_touch_ups', 'name': 'Rehab Touch-Ups', 'status_values': ['Rehab Touch-Ups', 'Rehab_Touch-Ups']},
+        {'key': 'rehab_asis', 'name': 'Rehab ASIS', 'status_values': ['Rehab ASIS', 'Rehab_ASIS']},
     ],
     'active': [
-        {'key': 'active_full_rehab', 'name': 'Active Full Rehab', 'status_values': ['Active_Full Rehab']},
-        {'key': 'active_touch_ups', 'name': 'Active Touch-Ups', 'status_values': ['Active_Touch-Ups']},
-        {'key': 'active_move_in_ready_coming_soon', 'name': 'Active Move-In Ready Coming Soon', 'status_values': ['Active_Move-In Ready Coming Soon']},
-        {'key': 'active_asis', 'name': 'Active ASIS', 'status_values': ['Active_ASIS']},
-        {'key': 'active_as_is_coming_soon', 'name': 'Active AS-IS Coming Soon', 'status_values': ['Active_AS-IS Coming Soon']},
+        {'key': 'active_full_rehab', 'name': 'Active Full Rehab', 'status_values': ['Active Full Rehab', 'Active_Full Rehab']},
+        {'key': 'active_touch_ups', 'name': 'Active Touch-Ups', 'status_values': ['Active Touch-Ups', 'Active_Touch-Ups']},
+        {'key': 'active_move_in_ready_coming_soon', 'name': 'Active Move-In Ready Coming Soon', 'status_values': ['Active Move-In Ready Coming Soon', 'Active_Move-In Ready Coming Soon']},
+        {'key': 'active_asis', 'name': 'Active ASIS', 'status_values': ['Active ASIS', 'Active_ASIS']},
+        {'key': 'active_as_is_coming_soon', 'name': 'Active AS-IS Coming Soon', 'status_values': ['Active AS-IS Coming Soon', 'Active_AS-IS Coming Soon']},
     ],
     'sold': [
-        {'key': 'sold_rehab', 'name': 'Sold Rehab', 'status_values': ['Sold_Rehab']},
-        {'key': 'sold_touch_ups', 'name': 'Sold Touch-Ups', 'status_values': ['Sold_Touch-Ups']},
-        {'key': 'sold_asis', 'name': 'Sold ASIS', 'status_values': ['Sold_ASIS']},
+        {'key': 'sold_rehab', 'name': 'Sold Rehab', 'status_values': ['Sold Rehab', 'Sold_Rehab']},
+        {'key': 'sold_touch_ups', 'name': 'Sold Touch-Ups', 'status_values': ['Sold Touch-Ups', 'Sold_Touch-Ups']},
+        {'key': 'sold_asis', 'name': 'Sold ASIS', 'status_values': ['Sold ASIS', 'Sold_ASIS']},
     ],
     'sale_pending': [
-        {'key': 'sale_pending_rehab', 'name': 'Sale Pending Rehab', 'status_values': ['Sale Pending_Rehab']},
-        {'key': 'sale_pending_touch_ups', 'name': 'Sale Pending Touch-Ups', 'status_values': ['Sale Pending_Touch-Ups']},
-        {'key': 'sale_pending_asis', 'name': 'Sale Pending ASIS', 'status_values': ['Sale Pending_ASIS']},
+        {'key': 'sale_pending_rehab', 'name': 'Sale Pending Rehab', 'status_values': ['Sale Pending Rehab', 'Sale Pending_Rehab']},
+        {'key': 'sale_pending_touch_ups', 'name': 'Sale Pending Touch-Ups', 'status_values': ['Sale Pending Touch-Ups', 'Sale Pending_Touch-Ups']},
+        {'key': 'sale_pending_asis', 'name': 'Sale Pending ASIS', 'status_values': ['Sale Pending ASIS', 'Sale Pending_ASIS']},
     ],
 }
 

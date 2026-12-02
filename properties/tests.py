@@ -751,3 +751,33 @@ class SubcategoryIntegrationTests(TestCase):
         resp_add_get = self.client.get(add_sub_url)
         self.assertEqual(resp_add_get.status_code, 200)
         self.assertEqual(resp_add_get.context['form'].initial.get('status'), 'Ready for Rehab_Full Rehab Ready')
+
+    def test_subcategory_dropdown_display_labels_without_underscores(self):
+        """Verify Rehab, Active, Sold, and Sale Pending dropdowns display space-separated labels while keeping DB Status values."""
+        expected_labels = [
+            'Rehab Full Rehab',
+            'Rehab Touch-Ups',
+            'Rehab ASIS',
+            'Active Full Rehab',
+            'Active Touch-Ups',
+            'Active Move-In Ready Coming Soon',
+            'Active ASIS',
+            'Active AS-IS Coming Soon',
+            'Sold Rehab',
+            'Sold Touch-Ups',
+            'Sold ASIS',
+            'Sale Pending Rehab',
+            'Sale Pending Touch-Ups',
+            'Sale Pending ASIS',
+        ]
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        for label in expected_labels:
+            self.assertContains(resp, label)
+
+        # Form choices keep exact underscore DB value as key and space-separated label for display
+        choice_dict = dict(STATUS_CHOICES)
+        self.assertEqual(choice_dict['Rehab_Full Rehab'], 'Rehab Full Rehab')
+        self.assertEqual(choice_dict['Active_AS-IS Coming Soon'], 'Active AS-IS Coming Soon')
+        self.assertEqual(choice_dict['Sold_Touch-Ups'], 'Sold Touch-Ups')
+        self.assertEqual(choice_dict['Sale Pending_ASIS'], 'Sale Pending ASIS')

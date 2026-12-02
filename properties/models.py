@@ -13,7 +13,7 @@ class Property(models.Model):
     sell_title = models.CharField(max_length=20, null=True, blank=True, db_column='SellTitle', verbose_name="Sell Title")
     seller = models.CharField(max_length=50, null=True, blank=True, db_column='Seller', verbose_name="Seller")
     lender = models.CharField(max_length=50, null=True, blank=True, db_column='Lender', verbose_name="Lender")
-    status = models.CharField(max_length=20, null=True, blank=True, db_column='Status', verbose_name="Status")
+    status = models.CharField(max_length=50, null=True, blank=True, db_column='Status', verbose_name="Status")
     price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='BuyPrice', verbose_name="Buy Price / Price")
     x_price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='XPrice', verbose_name="X Price")
     arv = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='ARV', verbose_name="ARV")

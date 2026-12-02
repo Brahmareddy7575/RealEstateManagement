@@ -75,6 +75,7 @@ SHEET_CONFIGS = {
         'key': 'buy_pending',
         'name': 'Buy Pending',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 41, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
@@ -107,9 +108,9 @@ SHEET_CONFIGS = {
     },
     'ready_for_rehab': {
         'key': 'ready_for_rehab',
-        'name': 'Ready for Rehab',
+        'name': 'ReadyToRehab',
         'columns': [
-            {'header': 'Rehab Type', 'field': 'rehab_type', 'type': 'text', 'width': 13, 'align': 'left'},
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
@@ -128,7 +129,7 @@ SHEET_CONFIGS = {
             'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
         ],
         'field_labels': {
-            'rehab_type': 'Rehab Type',
+            'PropertyID': 'PropertyID',
             'property_address': 'Property Address',
             'status': 'Status',
             'ready_for_rehab_status': 'Status',
@@ -148,6 +149,7 @@ SHEET_CONFIGS = {
         'key': 'rehab',
         'name': 'Rehab',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Crew Name', 'field': 'crew_name', 'type': 'text', 'width': 14, 'align': 'left'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 18, 'align': 'center'},
@@ -187,6 +189,7 @@ SHEET_CONFIGS = {
         'key': 'close_to_finish',
         'name': 'Close To Finish',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
@@ -223,6 +226,7 @@ SHEET_CONFIGS = {
         'key': 'active',
         'name': 'Active',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 43, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'center'},
@@ -259,6 +263,7 @@ SHEET_CONFIGS = {
         'key': 'sale_pending',
         'name': 'Sale Pending',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 46, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'left'},
@@ -295,6 +300,7 @@ SHEET_CONFIGS = {
         'key': 'sold',
         'name': 'Sold',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 44, 'align': 'left'},
             {'header': 'Status', 'field': 'status', 'type': 'text', 'width': 16, 'align': 'center'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 12, 'align': 'left'},
@@ -327,6 +333,7 @@ SHEET_CONFIGS = {
         'key': 'asis_active',
         'name': 'ASIS Active',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 18, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 44, 'align': 'left'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},
@@ -370,6 +377,7 @@ SHEET_CONFIGS = {
         'key': 'asis_pending',
         'name': 'ASIS Pending',
         'columns': [
+            {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'LLC Name', 'field': 'llc_name', 'type': 'text', 'width': 18, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 44, 'align': 'left'},
             {'header': 'Buy Date', 'field': 'buy_date', 'type': 'date', 'width': 13, 'align': 'center'},

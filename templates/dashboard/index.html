@@ -74,7 +74,7 @@
                 {% endif %}
             </div>
             <div class="d-flex align-items-center gap-2">
-                <a href="{% url 'sheet_property_add' current_sheet %}" class="btn btn-sm btn-success fw-semibold shadow-sm">
+                <a href="{% url 'sheet_property_add' current_sheet %}{% if current_subcategory %}?subcategory={{ current_subcategory }}{% endif %}" class="btn btn-sm btn-success fw-semibold shadow-sm">
                     <i class="bi bi-plus-circle me-1"></i> Add Property to {{ sheet_name }}
                 </a>
             </div>

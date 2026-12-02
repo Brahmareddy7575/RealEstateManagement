@@ -39,7 +39,7 @@ class PropertyTests(TestCase):
         # All 8 sheets are present in navigation
         self.assertContains(response, 'Portfolio')
         self.assertContains(response, 'Buy Pending')
-        self.assertContains(response, 'Ready for Rehab')
+        self.assertContains(response, 'ReadyToRehab')
         self.assertContains(response, 'Rehab')
         self.assertContains(response, 'Close To Finish')
         self.assertContains(response, 'Active')
@@ -340,23 +340,26 @@ class StatusColumnTests(TestCase):
                 f"Sheet '{sheet_key}' must contain exactly one status column, found {len(status_cols)}"
             )
 
-    def test_status_field_is_text_input_in_all_sheet_forms(self):
-        """Verify that the status field in every sheet form and PropertyForm is a normal TextInput widget for manual entry."""
+    def test_status_field_is_select_dropdown_and_max_length_50(self):
+        """Verify that the status field in every sheet form and PropertyForm is a Select dropdown and accepts up to 50 chars."""
         from django import forms as django_forms
+        self.assertEqual(Property._meta.get_field('status').max_length, 50)
         for sheet_key in SHEET_KEYS:
             form_class = get_sheet_property_form_class(sheet_key)
             form = form_class()
             self.assertIn('status', form.fields, f"Form for sheet '{sheet_key}' must have 'status' field")
             self.assertIsInstance(
                 form.fields['status'].widget,
-                django_forms.TextInput,
-                f"Form for sheet '{sheet_key}' status widget must be TextInput, got {type(form.fields['status'].widget)}"
+                django_forms.Select,
+                f"Form for sheet '{sheet_key}' status widget must be Select, got {type(form.fields['status'].widget)}"
             )
+            self.assertEqual(form.fields['status'].max_length, 50)
 
-        # Full PropertyForm must also use TextInput
+        # Full PropertyForm must also use Select dropdown with max_length 50
         p_form = PropertyForm()
         self.assertIn('status', p_form.fields)
-        self.assertIsInstance(p_form.fields['status'].widget, django_forms.TextInput)
+        self.assertIsInstance(p_form.fields['status'].widget, django_forms.Select)
+        self.assertEqual(p_form.fields['status'].max_length, 50)
 
     def test_status_values_saved_and_retrieved_correctly(self):
         """Verify that various status options (including custom ones) can be saved and retrieved from the database."""
@@ -382,21 +385,21 @@ class StatusColumnTests(TestCase):
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, 'Status')
 
-    def test_sheet_add_form_saves_manually_entered_custom_status(self):
-        """Verify adding a property through sheet add form saves manually typed custom status."""
+    def test_sheet_add_form_saves_selected_status_dropdown(self):
+        """Verify adding a property through sheet add form saves selected status from dropdown."""
         add_url = reverse('sheet_property_add', kwargs={'sheet': 'buy_pending'})
         resp = self.client.post(add_url, {
             'property_address': '888 Add Status St',
-            'status': 'Custom Under Review',  # manually typed custom text
+            'status': 'Ready for Rehab_Full Rehab Ready',
             'llc_name': 'Add Status LLC',
             'price': '320000.00',
         })
         self.assertEqual(resp.status_code, 302)
         prop = Property.objects.get(property_address='888 Add Status St')
-        self.assertEqual(prop.status, 'Custom Under Review')
+        self.assertEqual(prop.status, 'Ready for Rehab_Full Rehab Ready')
 
-    def test_sheet_change_form_updates_custom_status(self):
-        """Verify updating a property's status to a custom text via sheet edit form."""
+    def test_sheet_change_form_updates_status_dropdown_and_moves_category(self):
+        """Verify updating a property's status moves it to the new category and subcategory."""
         prop = Property.objects.create(
             property_address='999 Edit Status St',
             status='Active',
@@ -405,12 +408,20 @@ class StatusColumnTests(TestCase):
         edit_url = reverse('sheet_property_change', kwargs={'sheet': 'active', 'pk': prop.pk})
         resp = self.client.post(edit_url, {
             'property_address': '999 Edit Status St',
-            'status': 'Under Contract',  # manually entered custom status
+            'status': 'Sale Pending_ASIS',
             'price': '210000.00',
         })
         self.assertEqual(resp.status_code, 302)
         prop.refresh_from_db()
-        self.assertEqual(prop.status, 'Under Contract')
+        self.assertEqual(prop.status, 'Sale Pending_ASIS')
+
+        # Appears in Sale Pending main & ASIS subcategory, not Active
+        resp_old = self.client.get(reverse('dashboard') + '?sheet=active')
+        self.assertNotContains(resp_old, '999 Edit Status St')
+        resp_new_main = self.client.get(reverse('dashboard') + '?sheet=sale_pending')
+        self.assertContains(resp_new_main, '999 Edit Status St')
+        resp_new_sub = self.client.get(reverse('dashboard') + '?sheet=sale_pending&subcategory=sale_pending_asis')
+        self.assertContains(resp_new_sub, '999 Edit Status St')
 
     def test_existing_legacy_status_preserved(self):
         """Verify that existing property records with any status load correctly into the text input."""
@@ -708,5 +719,35 @@ class SubcategoryIntegrationTests(TestCase):
             self.assertEqual(resp.status_code, 200)
             headers = [col['header'] for col in resp.context['header_columns']]
             self.assertIn('Property Address', headers, f"Sheet '{sheet_key}' missing 'Property Address' header")
+            self.assertIn('PropertyID', headers, f"Sheet '{sheet_key}' missing 'PropertyID' header")
             self.assertContains(resp, addr)
+            self.assertContains(resp, str(prop.PropertyID))
             self.assertContains(resp, reverse('property_detail', kwargs={'pk': prop.pk}))
+
+    def test_readytorehab_label_no_rehab_type_and_property_id_all_sheets(self):
+        """Verify ReadyToRehab label, Rehab Type removed, PropertyID in all sheets, and subcategory preselection on Add."""
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'ReadyToRehab')
+
+        # Rehab Type removed from ReadyToRehab sheet
+        resp_rfr = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab')
+        headers_rfr = [col['header'] for col in resp_rfr.context['header_columns']]
+        self.assertNotIn('Rehab Type', headers_rfr)
+        self.assertIn('PropertyID', headers_rfr)
+
+        # PropertyID appears in every sheet in SHEET_KEYS
+        for sheet_key in SHEET_KEYS:
+            r = self.client.get(reverse('dashboard') + f'?sheet={sheet_key}')
+            self.assertIn('PropertyID', [col['header'] for col in r.context['header_columns']])
+
+        # Clicking main category ReadyToRehab shows both ReadyToRehab and Ready for Rehab subcategory records
+        Property.objects.create(property_address='123 Sub Ready St', status='Ready for Rehab_Full Rehab Ready')
+        resp_main = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab')
+        self.assertContains(resp_main, '123 Sub Ready St')
+
+        # Adding from a subcategory preselects its corresponding Status value
+        add_sub_url = reverse('sheet_property_add', kwargs={'sheet': 'ready_for_rehab'}) + '?subcategory=ready_for_rehab_full_rehab_ready'
+        resp_add_get = self.client.get(add_sub_url)
+        self.assertEqual(resp_add_get.status_code, 200)
+        self.assertEqual(resp_add_get.context['form'].initial.get('status'), 'Ready for Rehab_Full Rehab Ready')

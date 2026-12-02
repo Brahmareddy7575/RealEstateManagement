@@ -28,6 +28,20 @@ SHEET_STATUS_MAP = {
 }
 
 
+def _build_sheet_status_q(sheet_key):
+    """Build case-insensitive Q filter combining a main sheet's statuses and all its subcategory statuses."""
+    mapped_statuses = SHEET_STATUS_MAP.get(sheet_key)
+    if mapped_statuses is None:
+        return None
+    all_values = list(mapped_statuses)
+    for sub in SUBCATEGORIES_BY_SHEET.get(sheet_key, []):
+        all_values.extend(sub.get('status_values', []))
+    q_filter = Q()
+    for val in all_values:
+        q_filter |= Q(status__iexact=val)
+    return q_filter
+
+
 @login_required
 def dashboard_view(request, subcategory=None):
     # Subcategory selection overrides sheet key to its parent main category
@@ -60,16 +74,16 @@ def dashboard_view(request, subcategory=None):
         status_filter = 'active'
         queryset = Property.objects.filter(is_deleted=False)
 
-    # Filter by subcategory using existing Status column or main sheet status mapping
+    # Filter by subcategory using existing Status column or main sheet status mapping (including subcategories)
     if sub_config:
         q_sub = Q()
         for val in sub_config['status_values']:
             q_sub |= Q(status__iexact=val)
         queryset = queryset.filter(q_sub)
     else:
-        target_statuses = SHEET_STATUS_MAP.get(current_sheet)
-        if target_statuses is not None:
-            queryset = queryset.filter(status__in=target_statuses)
+        q_sheet = _build_sheet_status_q(current_sheet)
+        if q_sheet is not None:
+            queryset = queryset.filter(q_sheet)
 
     # Apply search filters using existing Property model fields
     if q_llc:
@@ -125,11 +139,11 @@ def dashboard_view(request, subcategory=None):
     active_props = Property.objects.filter(is_deleted=False)
     sheet_counts = {}
     for k in SHEET_KEYS:
-        mapped_statuses = SHEET_STATUS_MAP.get(k)
-        if mapped_statuses is None:
+        q_sheet = _build_sheet_status_q(k)
+        if q_sheet is None:
             sheet_counts[k] = active_props.count()
         else:
-            sheet_counts[k] = active_props.filter(status__in=mapped_statuses).count()
+            sheet_counts[k] = active_props.filter(q_sheet).count()
     total_active_properties = active_props.count()
 
     # Build navigation items for main categories and their subcategories

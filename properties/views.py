@@ -13,7 +13,7 @@ from .forms import (
     PropertyAssignmentForm,
     get_sheet_property_form_class,
 )
-from .sheet_config import get_valid_sheet_key, get_sheet_config, SHEET_CONFIGS
+from .sheet_config import get_valid_sheet_key, get_sheet_config, SHEET_CONFIGS, SUBCATEGORY_MAP
 
 
 # Mapping from sheet key to default database Status value
@@ -46,7 +46,9 @@ def sheet_property_add_view(request, sheet):
         raise Http404("Sheet not found")
     config = get_sheet_config(norm_sheet)
     FormClass = get_sheet_property_form_class(norm_sheet)
-    default_status = SHEET_DEFAULT_STATUS.get(norm_sheet)
+    raw_sub = (request.GET.get('subcategory') or request.POST.get('subcategory') or '').strip()
+    sub_config = SUBCATEGORY_MAP.get(raw_sub)
+    default_status = sub_config['status_values'][0] if sub_config else SHEET_DEFAULT_STATUS.get(norm_sheet)
 
     if request.method == 'POST':
         form = FormClass(request.POST)
@@ -56,6 +58,8 @@ def sheet_property_add_view(request, sheet):
                 property_obj.status = default_status
             property_obj.save()
             messages.success(request, f"Property #{property_obj.PropertyID} created successfully in '{config['name']}' and Portfolio.")
+            if sub_config:
+                return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}")
             return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
     else:
         initial = {'status': default_status} if default_status else {}
@@ -64,10 +68,10 @@ def sheet_property_add_view(request, sheet):
     context = {
         'form': form,
         'sheet': norm_sheet,
-        'sheet_name': config['name'],
+        'sheet_name': sub_config['full_name'] if sub_config else config['name'],
         'sheet_config': config,
         'action': 'Add',
-        'cancel_url': f"{reverse('dashboard')}?sheet={norm_sheet}",
+        'cancel_url': f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}" if sub_config else f"{reverse('dashboard')}?sheet={norm_sheet}",
     }
     return render(request, 'properties/sheet_form.html', context)
 

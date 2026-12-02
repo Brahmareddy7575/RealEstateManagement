@@ -853,3 +853,17 @@ class SubcategoryIntegrationTests(TestCase):
             resp_del = self.client.post(new_del_url)
             self.assertRedirects(resp_del, expected_redirect)
             self.assertFalse(Property.objects.filter(pk=prop.pk).exists())
+
+    def test_all_19_subcategory_headings_badges_and_add_buttons(self):
+        """Verify all 19 subcategory pages display dark header, full_name heading, blue record badge, and green Add button."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        self.assertEqual(len(SUBCATEGORY_MAP), 19)
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            url = reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}"
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'card-header bg-dark text-white')
+            self.assertContains(resp, cfg['full_name'])
+            self.assertContains(resp, '<span class="badge bg-primary fs-6">0 Records</span>')
+            self.assertContains(resp, 'btn btn-sm btn-success fw-semibold shadow-sm')
+            self.assertContains(resp, f"Add Property to {cfg['full_name']}")

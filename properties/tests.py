@@ -775,8 +775,15 @@ class SubcategoryIntegrationTests(TestCase):
         for label in expected_labels:
             self.assertContains(resp, label)
 
-        # Form choices keep exact underscore DB value as key and space-separated label for display
+        # Form choices keep exact underscore DB value as key and space-separated label for display (zero underscores in any display label)
+        for db_val, display_label in STATUS_CHOICES:
+            self.assertNotIn('_', display_label, f"Display label '{display_label}' for '{db_val}' must not contain underscores")
+        from properties.sheet_config import SUBCATEGORY_MAP
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            self.assertNotIn('_', cfg['name'], f"Navbar label '{cfg['name']}' must not contain underscores")
+            self.assertNotIn('_', cfg['full_name'], f"Page heading '{cfg['full_name']}' must not contain underscores")
         choice_dict = dict(STATUS_CHOICES)
+        self.assertEqual(choice_dict['Ready for Rehab_Decision Pending'], 'Ready for Rehab Decision Pending')
         self.assertEqual(choice_dict['Rehab_Full Rehab'], 'Rehab Full Rehab')
         self.assertEqual(choice_dict['Active_AS-IS Coming Soon'], 'Active AS-IS Coming Soon')
         self.assertEqual(choice_dict['Sold_Touch-Ups'], 'Sold Touch-Ups')

@@ -599,75 +599,12 @@ class SubcategoryIntegrationTests(TestCase):
         self.client = Client()
         self.client.force_login(self.user)
 
-    def test_all_19_subcategory_fields_mapped_to_exact_db_columns(self):
-        """Verify Property model maps all 19 subcategory fields to exact MySQL column names."""
+    def test_19_subcategory_fields_removed_from_model_and_portfolio_ui(self):
+        """Verify the 19 subcategory fields are removed from Property model and Portfolio table UI."""
         from properties.sheet_config import SUBCATEGORY_MAP
         self.assertEqual(len(SUBCATEGORY_MAP), 19)
-        for sub_key, cfg in SUBCATEGORY_MAP.items():
-            field = Property._meta.get_field(cfg['field'])
-            self.assertEqual(field.db_column, cfg['db_column'])
-            self.assertTrue(field.null)
-            self.assertTrue(field.blank)
-
-    def test_main_categories_have_independent_links_and_dropdown_toggles(self):
-        """Verify the 5 main categories render both main link and independent dropdown toggle with all 19 subcategories."""
-        from properties.sheet_config import SUBCATEGORY_MAP
-        resp = self.client.get(reverse('dashboard'))
-        self.assertEqual(resp.status_code, 200)
-        for main_key in ['ready_for_rehab', 'rehab', 'active', 'sale_pending', 'sold']:
-            self.assertContains(resp, f'?sheet={main_key}')
-        self.assertContains(resp, 'data-bs-toggle="dropdown"', count=5)
-        for sub_key in SUBCATEGORY_MAP:
-            self.assertContains(resp, f'subcategory={sub_key}')
-
-    def test_empty_subcategory_pages_show_no_data_message(self):
-        """Verify all 19 subcategory pages render 'No data is present in the database.' when empty."""
-        from properties.sheet_config import SUBCATEGORY_MAP
-        for sub_key, cfg in SUBCATEGORY_MAP.items():
-            resp = self.client.get(reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}")
-            self.assertEqual(resp.status_code, 200)
-            self.assertContains(resp, 'No data is present in the database.')
-
-            # Also test dedicated URL route /subcategory/<key>/
-            resp_url = self.client.get(reverse('subcategory_dashboard', kwargs={'subcategory': sub_key}))
-            self.assertEqual(resp_url.status_code, 200)
-            self.assertContains(resp_url, 'No data is present in the database.')
-
-    def test_subcategory_retrieves_only_matching_records_and_isolates_others(self):
-        """Verify populating a subcategory column retrieves matching records only in that subcategory."""
-        p1 = Property.objects.create(
-            property_address='111 Decision Pending Rd',
-            status='ReadyToRehab',
-            ready_for_rehab_decision_pending='Yes - Needs Review',
-        )
-        p2 = Property.objects.create(
-            property_address='222 Active ASIS St',
-            status='Active',
-            active_asis='ASIS Deal',
-        )
-
-        # Decision Pending subcategory shows p1 and not p2
-        resp1 = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab&subcategory=ready_for_rehab_decision_pending')
-        self.assertEqual(resp1.status_code, 200)
-        self.assertContains(resp1, '111 Decision Pending Rd')
-        self.assertContains(resp1, 'Yes - Needs Review')
-        self.assertNotContains(resp1, '222 Active ASIS St')
-
-        # Active ASIS subcategory shows p2 and not p1
-        resp2 = self.client.get(reverse('dashboard') + '?sheet=active&subcategory=active_asis')
-        self.assertEqual(resp2.status_code, 200)
-        self.assertContains(resp2, '222 Active ASIS St')
-        self.assertContains(resp2, 'ASIS Deal')
-        self.assertNotContains(resp2, '111 Decision Pending Rd')
-
-        # Other subcategories remain empty
-        resp3 = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab&subcategory=ready_for_rehab_seller_occupied')
-        self.assertEqual(resp3.status_code, 200)
-        self.assertContains(resp3, 'No data is present in the database.')
-
-    def test_portfolio_table_displays_all_19_subcategory_columns_in_exact_order(self):
-        """Verify Portfolio table renders all 19 subcategory column headers in the exact specified order."""
-        expected_headers = [
+        model_field_names = {f.name for f in Property._meta.get_fields()}
+        removed_headers = [
             'Ready for Rehab_Decision Pending',
             'Ready for Rehab_Seller Occupied',
             'Ready for Rehab_Touch-Ups Ready',
@@ -688,27 +625,73 @@ class SubcategoryIntegrationTests(TestCase):
             'Sale Pending_Touch-Ups',
             'Sale Pending_ASIS',
         ]
-        Property.objects.create(
-            property_address='333 Portfolio Subcol Test Ave',
-            status='Active',
-            ready_for_rehab_decision_pending='Pending Check',
-            sale_pending_asis='ASIS Offer',
-        )
+        for sub_key in SUBCATEGORY_MAP:
+            self.assertNotIn(sub_key, model_field_names)
+
         resp = self.client.get(reverse('dashboard') + '?sheet=portfolio')
         self.assertEqual(resp.status_code, 200)
         rendered_headers = [col['header'] for col in resp.context['header_columns']]
-        self.assertEqual(rendered_headers[-19:], expected_headers)
-        html = resp.content.decode('utf-8')
-        thead_start = html.find('<thead')
-        thead_end = html.find('</thead>')
-        thead_html = html[thead_start:thead_end]
-        pos = 0
-        for header in expected_headers:
-            idx = thead_html.find(header, pos)
-            self.assertNotEqual(idx, -1, f"Missing header '{header}' in Portfolio table")
-            pos = idx + len(header)
-        self.assertContains(resp, 'Pending Check')
-        self.assertContains(resp, 'ASIS Offer')
+        for header in removed_headers:
+            self.assertNotIn(header, rendered_headers)
+        self.assertIn('Status', rendered_headers)
+
+    def test_main_categories_have_independent_links_and_dropdown_toggles(self):
+        """Verify the 5 main categories render both main link and independent dropdown toggle with all 19 subcategories."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        for main_key in ['ready_for_rehab', 'rehab', 'active', 'sale_pending', 'sold']:
+            self.assertContains(resp, f'?sheet={main_key}')
+        self.assertContains(resp, 'data-bs-toggle="dropdown"', count=5)
+        for sub_key in SUBCATEGORY_MAP:
+            self.assertContains(resp, f'subcategory={sub_key}')
+
+    def test_empty_subcategory_pages_show_no_data_found(self):
+        """Verify all 19 subcategory pages render 'No data found.' when empty."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            resp = self.client.get(reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}")
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'No data found.')
+
+            # Also test dedicated URL route /subcategory/<key>/
+            resp_url = self.client.get(reverse('subcategory_dashboard', kwargs={'subcategory': sub_key}))
+            self.assertEqual(resp_url.status_code, 200)
+            self.assertContains(resp_url, 'No data found.')
+
+    def test_subcategory_filters_via_existing_status_column(self):
+        """Verify subcategory filtering queries the existing Status column and isolates other subcategories."""
+        p1 = Property.objects.create(
+            property_address='111 Decision Pending Rd',
+            status='Ready to Rehab_Decision Pending',
+        )
+        p2 = Property.objects.create(
+            property_address='222 Rehab Full St',
+            status='Rehab_Full Rehab',
+        )
+        p3 = Property.objects.create(
+            property_address='333 Active TouchUps Ave',
+            status='Active_Touch-Ups',
+        )
+
+        resp1 = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab&subcategory=ready_for_rehab_decision_pending')
+        self.assertEqual(resp1.status_code, 200)
+        self.assertContains(resp1, '111 Decision Pending Rd')
+        self.assertNotContains(resp1, '222 Rehab Full St')
+
+        resp2 = self.client.get(reverse('dashboard') + '?sheet=rehab&subcategory=rehab_full_rehab')
+        self.assertEqual(resp2.status_code, 200)
+        self.assertContains(resp2, '222 Rehab Full St')
+        self.assertNotContains(resp2, '111 Decision Pending Rd')
+
+        resp3 = self.client.get(reverse('dashboard') + '?sheet=active&subcategory=active_touch_ups')
+        self.assertEqual(resp3.status_code, 200)
+        self.assertContains(resp3, '333 Active TouchUps Ave')
+        self.assertNotContains(resp3, '222 Rehab Full St')
+
+        resp4 = self.client.get(reverse('dashboard') + '?sheet=sold&subcategory=sold_rehab')
+        self.assertEqual(resp4.status_code, 200)
+        self.assertContains(resp4, 'No data found.')
 
     def test_five_sheets_display_property_address_header_and_clickable_link(self):
         """Verify Ready for Rehab, Rehab, Close To Finish, Active, and Sale Pending display Property Address header and clickable address."""

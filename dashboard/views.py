@@ -42,15 +42,7 @@ def dashboard_view(request, subcategory=None):
         current_sheet = normalize_sheet_key(raw_sheet)
 
     sheet_config = get_sheet_config(current_sheet)
-    if sub_config:
-        effective_sheet_config = {
-            **sheet_config,
-            'columns': [
-                {'header': sub_config['db_column'], 'field': sub_config['field'], 'type': 'text', 'width': 26, 'align': 'left'}
-            ] + list(sheet_config['columns']),
-        }
-    else:
-        effective_sheet_config = sheet_config
+    effective_sheet_config = sheet_config
 
     q_llc = request.GET.get('q_llc', '').strip()
     q_addr = request.GET.get('q_addr', '').strip()
@@ -68,10 +60,12 @@ def dashboard_view(request, subcategory=None):
         status_filter = 'active'
         queryset = Property.objects.filter(is_deleted=False)
 
-    # Filter by subcategory column or main sheet status mapping
+    # Filter by subcategory using existing Status column or main sheet status mapping
     if sub_config:
-        sub_field = sub_config['field']
-        queryset = queryset.exclude(**{f"{sub_field}__isnull": True}).exclude(**{sub_field: ''})
+        q_sub = Q()
+        for val in sub_config['status_values']:
+            q_sub |= Q(status__iexact=val)
+        queryset = queryset.filter(q_sub)
     else:
         target_statuses = SHEET_STATUS_MAP.get(current_sheet)
         if target_statuses is not None:
@@ -144,12 +138,13 @@ def dashboard_view(request, subcategory=None):
         cfg = SHEET_CONFIGS[k]
         sub_items = []
         for sub in SUBCATEGORIES_BY_SHEET.get(k, []):
-            sub_field = sub['field']
-            sub_count = active_props.exclude(**{f"{sub_field}__isnull": True}).exclude(**{sub_field: ''}).count()
+            q_sub = Q()
+            for val in sub['status_values']:
+                q_sub |= Q(status__iexact=val)
+            sub_count = active_props.filter(q_sub).count()
             sub_items.append({
                 'key': sub['key'],
                 'name': sub['name'],
-                'db_column': sub['db_column'],
                 'count': sub_count,
                 'is_active': (sub['key'] == current_subcategory),
             })

@@ -434,19 +434,20 @@ class AsisSheetsTests(TestCase):
         self.client = Client()
         self.client.force_login(self.user)
 
-    def test_asis_active_and_pending_in_sheet_keys(self):
-        """Verify ASIS Active and ASIS Pending exist in SHEET_KEYS at positions 9 and 10."""
-        self.assertIn('asis_active', SHEET_KEYS)
-        self.assertIn('asis_pending', SHEET_KEYS)
-        self.assertEqual(SHEET_KEYS[8], 'asis_active')
-        self.assertEqual(SHEET_KEYS[9], 'asis_pending')
+    def test_asis_active_and_pending_removed_from_sheet_keys(self):
+        """Verify ASIS Active and ASIS Pending are removed from SHEET_KEYS."""
+        self.assertNotIn('asis_active', SHEET_KEYS)
+        self.assertNotIn('asis_pending', SHEET_KEYS)
+        self.assertEqual(len(SHEET_KEYS), 8)
 
-    def test_asis_active_and_pending_navigation_rendered(self):
-        """Verify that both ASIS Active and ASIS Pending are rendered in the navigation bar."""
+    def test_asis_active_and_pending_navigation_not_rendered(self):
+        """Verify that neither ASIS Active nor ASIS Pending is rendered in the navigation bar."""
         resp = self.client.get(reverse('dashboard'))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'ASIS Active')
-        self.assertContains(resp, 'ASIS Pending')
+        self.assertNotContains(resp, '?sheet=asis_active')
+        self.assertNotContains(resp, '?sheet=asis_pending')
+        self.assertNotContains(resp, 'ASIS Active')
+        self.assertNotContains(resp, 'ASIS Pending')
 
     def test_asis_active_filters_only_asis_active_records(self):
         """Verify ASIS Active filters only ASIS Active properties and excludes Active."""

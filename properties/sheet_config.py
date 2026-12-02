@@ -12,8 +12,8 @@ SHEET_KEYS = [
     'active',
     'sale_pending',
     'sold',
-    'asis_active',
-    'asis_pending',
+    # 'asis_active',
+    # 'asis_pending',
 ]
 
 SHEET_CONFIGS = {

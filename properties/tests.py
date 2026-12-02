@@ -871,3 +871,6 @@ class SubcategoryIntegrationTests(TestCase):
             if cfg['sheet_key'] == 'active':
                 self.assertNotContains(resp, 'Active - Active')
                 self.assertEqual(cfg['full_name'], cfg['name'])
+            if cfg['sheet_key'] == 'ready_for_rehab':
+                self.assertNotContains(resp, 'ReadyToRehab -')
+                self.assertEqual(cfg['full_name'], cfg['name'])

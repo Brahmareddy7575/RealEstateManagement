@@ -173,13 +173,13 @@
                                         </form>
                                     {% else %}
                                         <div class="d-inline-flex align-items-center gap-1">
-                                            <a href="{% url 'sheet_property_change' current_sheet row.pk %}"
+                                            <a href="{% url 'sheet_property_change' current_sheet row.pk %}{% if current_subcategory %}?subcategory={{ current_subcategory }}{% endif %}"
                                                class="btn btn-outline-primary btn-sm btn-action-edit"
                                                title="Edit Property #{{ row.PropertyID }}">
                                                 <i class="bi bi-pencil-square"></i> Edit
                                             </a>
                                             <form method="post"
-                                                  action="{% url 'sheet_property_delete' current_sheet row.pk %}"
+                                                  action="{% url 'sheet_property_delete' current_sheet row.pk %}{% if current_subcategory %}?subcategory={{ current_subcategory }}{% endif %}"
                                                   class="d-inline"
                                                   onsubmit="return confirm('Are you sure you want to delete Property #{{ row.PropertyID }} ({{ row.prop.property_address|default:'No address'|escapejs }})? This will permanently delete this record from the database.');">
                                                 {% csrf_token %}

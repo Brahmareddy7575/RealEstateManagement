@@ -37,6 +37,9 @@
         <div class="card-body p-4 bg-white">
             <form method="post" novalidate>
                 {% csrf_token %}
+                {% if current_subcategory %}
+                    <input type="hidden" name="subcategory" value="{{ current_subcategory }}">
+                {% endif %}
 
                 {% if form.non_field_errors %}
                     <div class="alert alert-danger mb-4">

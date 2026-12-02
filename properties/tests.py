@@ -781,3 +781,68 @@ class SubcategoryIntegrationTests(TestCase):
         self.assertEqual(choice_dict['Active_AS-IS Coming Soon'], 'Active AS-IS Coming Soon')
         self.assertEqual(choice_dict['Sold_Touch-Ups'], 'Sold Touch-Ups')
         self.assertEqual(choice_dict['Sale Pending_ASIS'], 'Sale Pending ASIS')
+
+    def test_add_edit_delete_across_all_19_subcategories(self):
+        """Verify Add (with status preselection & redirect), Edit (status move), and Delete work in all 19 subcategories."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+        self.assertEqual(len(SUBCATEGORY_MAP), 19)
+
+        for idx, (sub_key, cfg) in enumerate(SUBCATEGORY_MAP.items(), start=1):
+            sheet_key = cfg['sheet_key']
+            expected_status = cfg['status_values'][0]
+            addr = f'{idx}00 Subcategory CRUD Ave'
+
+            # 1. Empty subcategory view shows "No data found." AND Add Property button with ?subcategory=...
+            sub_url = reverse('dashboard') + f'?sheet={sheet_key}&subcategory={sub_key}'
+            resp_empty = self.client.get(sub_url)
+            self.assertEqual(resp_empty.status_code, 200)
+            self.assertContains(resp_empty, 'No data found.')
+            add_url = reverse('sheet_property_add', kwargs={'sheet': sheet_key}) + f'?subcategory={sub_key}'
+            self.assertContains(resp_empty, add_url)
+
+            # 2. Add Property form preselects corresponding Status
+            resp_add_get = self.client.get(add_url)
+            self.assertEqual(resp_add_get.status_code, 200)
+            self.assertEqual(resp_add_get.context['form'].initial.get('status'), expected_status)
+
+            # 3. POST Add saves into Portfolio and redirects to same subcategory
+            resp_add_post = self.client.post(add_url, {
+                'property_address': addr,
+                'status': expected_status,
+                'subcategory': sub_key,
+            })
+            self.assertRedirects(resp_add_post, sub_url)
+            prop = Property.objects.get(property_address=addr)
+            self.assertEqual(prop.status, expected_status)
+
+            # Subcategory view now shows the property + Edit & Delete buttons
+            resp_list = self.client.get(sub_url)
+            edit_url = reverse('sheet_property_change', kwargs={'sheet': sheet_key, 'pk': prop.pk}) + f'?subcategory={sub_key}'
+            del_url = reverse('sheet_property_delete', kwargs={'sheet': sheet_key, 'pk': prop.pk}) + f'?subcategory={sub_key}'
+            self.assertContains(resp_list, addr)
+            self.assertContains(resp_list, edit_url)
+            self.assertContains(resp_list, del_url)
+
+            # 4. Edit property: change Status to a different subcategory ('Sold_ASIS' or 'Rehab_ASIS')
+            target_sub_key = 'sold_asis' if sub_key != 'sold_asis' else 'rehab_asis'
+            target_cfg = SUBCATEGORY_MAP[target_sub_key]
+            new_status = target_cfg['status_values'][0]
+            resp_edit_post = self.client.post(edit_url, {
+                'property_address': addr,
+                'status': new_status,
+                'subcategory': sub_key,
+            })
+            expected_redirect = reverse('dashboard') + f"?sheet={target_cfg['sheet_key']}&subcategory={target_sub_key}"
+            self.assertRedirects(resp_edit_post, expected_redirect)
+            prop.refresh_from_db()
+            self.assertEqual(prop.status, new_status)
+
+            # Removed from old subcategory, visible in new subcategory & Portfolio
+            self.assertNotContains(self.client.get(sub_url), addr)
+            self.assertContains(self.client.get(expected_redirect), addr)
+
+            # 5. Delete from the new subcategory redirects back to new subcategory and removes from DB
+            new_del_url = reverse('sheet_property_delete', kwargs={'sheet': target_cfg['sheet_key'], 'pk': prop.pk}) + f'?subcategory={target_sub_key}'
+            resp_del = self.client.post(new_del_url)
+            self.assertRedirects(resp_del, expected_redirect)
+            self.assertFalse(Property.objects.filter(pk=prop.pk).exists())

@@ -68,6 +68,7 @@ def sheet_property_add_view(request, sheet):
     context = {
         'form': form,
         'sheet': norm_sheet,
+        'current_subcategory': raw_sub if sub_config else None,
         'sheet_name': sub_config['full_name'] if sub_config else config['name'],
         'sheet_config': config,
         'action': 'Add',
@@ -88,10 +89,14 @@ def sheet_property_change_view(request, sheet, pk):
     config = get_sheet_config(norm_sheet)
     property_obj = get_object_or_404(Property, pk=pk)
     FormClass = get_sheet_property_form_class(norm_sheet)
-    default_status = SHEET_DEFAULT_STATUS.get(norm_sheet)
+    raw_sub = (request.GET.get('subcategory') or request.POST.get('subcategory') or '').strip()
+    sub_config = SUBCATEGORY_MAP.get(raw_sub)
+    default_status = sub_config['status_values'][0] if sub_config else SHEET_DEFAULT_STATUS.get(norm_sheet)
 
     if getattr(property_obj, 'is_deleted', False) and request.method == 'POST':
         messages.warning(request, "This property is soft-deleted. Please restore it before modifying.")
+        if sub_config:
+            return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}")
         return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
 
     if request.method == 'POST':
@@ -102,6 +107,13 @@ def sheet_property_change_view(request, sheet, pk):
                 updated_prop.status = default_status
             updated_prop.save()
             messages.success(request, f"Property #{updated_prop.PropertyID} ({config['name']}) updated successfully.")
+            if sub_config:
+                # Redirect to the matching new subcategory if Status moved, otherwise stay in current subcategory
+                new_status = (updated_prop.status or '').strip().lower()
+                for s_key, s_cfg in SUBCATEGORY_MAP.items():
+                    if any(v.lower() == new_status for v in s_cfg['status_values']):
+                        return redirect(f"{reverse('dashboard')}?sheet={s_cfg['sheet_key']}&subcategory={s_key}")
+                return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}")
             return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
     else:
         form = FormClass(instance=property_obj)
@@ -109,11 +121,12 @@ def sheet_property_change_view(request, sheet, pk):
     context = {
         'form': form,
         'sheet': norm_sheet,
-        'sheet_name': config['name'],
+        'current_subcategory': raw_sub if sub_config else None,
+        'sheet_name': sub_config['full_name'] if sub_config else config['name'],
         'sheet_config': config,
         'property_obj': property_obj,
         'action': 'Change',
-        'cancel_url': f"{reverse('dashboard')}?sheet={norm_sheet}",
+        'cancel_url': f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}" if sub_config else f"{reverse('dashboard')}?sheet={norm_sheet}",
     }
     return render(request, 'properties/sheet_form.html', context)
 
@@ -127,6 +140,8 @@ def sheet_property_delete_view(request, sheet, pk):
     norm_sheet = get_valid_sheet_key(sheet)
     if not norm_sheet:
         raise Http404("Sheet not found")
+    raw_sub = (request.GET.get('subcategory') or request.POST.get('subcategory') or '').strip()
+    sub_config = SUBCATEGORY_MAP.get(raw_sub)
     property_obj = get_object_or_404(Property, pk=pk)
     prop_id = property_obj.PropertyID
     try:
@@ -134,6 +149,8 @@ def sheet_property_delete_view(request, sheet, pk):
         messages.success(request, f"Property #{prop_id} was successfully deleted from the database.")
     except Exception as e:
         messages.error(request, f"Failed to delete Property #{prop_id}: {e}")
+    if sub_config:
+        return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}")
     return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
 
 

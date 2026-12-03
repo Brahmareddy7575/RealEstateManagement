@@ -154,3 +154,13 @@ class AccountTests(TestCase):
             'password': 'password123',
         })
         self.assertEqual(login_resp.status_code, 302)
+
+    def test_login_get_sets_csrf_cookie_and_no_cache_headers(self):
+        anon = Client()
+        response = anon.get(reverse('login'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('csrftoken', response.cookies)
+        self.assertEqual(response.headers.get('X-LiteSpeed-Cache-Control'), 'no-cache')
+        cache_control = response.headers.get('Cache-Control', '')
+        self.assertIn('no-cache', cache_control)
+        self.assertIn('no-store', cache_control)

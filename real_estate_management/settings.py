@@ -180,6 +180,20 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
 
+# CSRF & Session Cookie Configuration (HTTP/HTTPS & LiteSpeed compatible)
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'http://cbs-labs.com.stratomsolutions.com,https://cbs-labs.com.stratomsolutions.com'
+    ).split(',')
+    if origin.strip()
+]
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_PATH = '/'
+CSRF_COOKIE_SECURE = os.environ.get('CSRF_COOKIE_SECURE', 'False').lower() in ('true', '1', 'yes')
+SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() in ('true', '1', 'yes')
+
 # Bootstrap Alert Message Mapping
 from django.contrib.messages import constants as messages_constants
 MESSAGE_TAGS = {

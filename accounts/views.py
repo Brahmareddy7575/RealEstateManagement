@@ -2,12 +2,16 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import messages
 from django.db.models import Q
 from django.utils.http import url_has_allowed_host_and_scheme
 from .models import User
 from .forms import UserCreationForm, UserEditForm
 
+@never_cache
+@ensure_csrf_cookie
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
@@ -24,7 +28,9 @@ def login_view(request):
     else:
         form = AuthenticationForm()
     
-    return render(request, 'accounts/login.html', {'form': form})
+    response = render(request, 'accounts/login.html', {'form': form})
+    response['X-LiteSpeed-Cache-Control'] = 'no-cache'
+    return response
 
 def logout_view(request):
     logout(request)

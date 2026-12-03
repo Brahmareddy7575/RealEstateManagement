@@ -11,35 +11,41 @@
             </div>
             <div class="card-body p-4">
                 {% if form.non_field_errors %}
-                    <div class="alert alert-danger pb-0">
-                        {% for error in form.non_field_errors %}
-                            <p>{{ error }}</p>
-                        {% endfor %}
-                    </div>
+                <div class="alert alert-danger pb-0">
+                    {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
                 {% endif %}
-                <form method="post" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+                <form method="post"
+                    action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
                     {% csrf_token %}
                     <div class="mb-3">
                         <label for="id_username" class="form-label">Username</label>
-                        <input type="text" name="username" id="id_username" class="form-control {% if form.username.errors %}is-invalid{% endif %}" placeholder="Enter username" value="{{ form.username.value|default:'' }}" required>
+                        <input type="text" name="username" id="id_username"
+                            class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                            placeholder="Enter username" value="{{ form.username.value|default:'' }}" required>
                         {% if form.username.errors %}
-                            <div class="invalid-feedback">
-                                {% for error in form.username.errors %}{{ error }}{% endfor %}
-                            </div>
+                        <div class="invalid-feedback">
+                            {% for error in form.username.errors %}{{ error }}{% endfor %}
+                        </div>
                         {% endif %}
                     </div>
                     <div class="mb-3">
                         <label for="id_password" class="form-label">Password</label>
                         <div class="password-input-wrapper">
-                            <input type="password" name="password" id="id_password" class="form-control password-field {% if form.password.errors %}is-invalid{% endif %}" placeholder="Enter password" required>
-                            <button type="button" class="password-toggle-btn" data-target="id_password" aria-label="Show password" title="Show password">
+                            <input type="password" name="password" id="id_password"
+                                class="form-control password-field {% if form.password.errors %}is-invalid{% endif %}"
+                                placeholder="Enter password" required>
+                            <button type="button" class="password-toggle-btn" data-target="id_password"
+                                aria-label="Show password" title="Show password">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
                         {% if form.password.errors %}
-                            <div class="invalid-feedback d-block">
-                                {% for error in form.password.errors %}{{ error }}{% endfor %}
-                            </div>
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.password.errors %}{{ error }}{% endfor %}
+                        </div>
                         {% endif %}
                     </div>
                     <div class="d-grid mt-4">

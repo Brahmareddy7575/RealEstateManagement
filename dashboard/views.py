@@ -29,13 +29,17 @@ SHEET_STATUS_MAP = {
 
 
 def _build_sheet_status_q(sheet_key):
-    """Build case-insensitive Q filter combining a main sheet's statuses and all its subcategory statuses."""
+    """Build case-insensitive Q filter for a sheet; for sheets with subcategories, include only subcategory statuses."""
     mapped_statuses = SHEET_STATUS_MAP.get(sheet_key)
     if mapped_statuses is None:
         return None
-    all_values = list(mapped_statuses)
-    for sub in SUBCATEGORIES_BY_SHEET.get(sheet_key, []):
-        all_values.extend(sub.get('status_values', []))
+    subcategories = SUBCATEGORIES_BY_SHEET.get(sheet_key, [])
+    if subcategories:
+        all_values = []
+        for sub in subcategories:
+            all_values.extend(sub.get('status_values', []))
+    else:
+        all_values = list(mapped_statuses)
     q_filter = Q()
     for val in all_values:
         q_filter |= Q(status__iexact=val)

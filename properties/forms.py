@@ -4,12 +4,6 @@ from .sheet_config import SHEET_CONFIGS, normalize_sheet_key
 
 STATUS_CHOICES = [
     ('Buy Pending', 'Buy Pending'),
-    ('ReadyToRehab', 'ReadyToRehab'),
-    ('Rehab', 'Rehab'),
-    ('Close to Finish', 'Close to Finish'),
-    ('Active', 'Active'),
-    ('Sale Pending', 'Sale Pending'),
-    ('Sold', 'Sold'),
     # 19 Subcategory Status Values (matching exact values in REAL_ESTATE_PORTFOLIO.Status)
     ('Decision Pending', 'Decision Pending'),
     ('Seller Occupied', 'Seller Occupied'),
@@ -77,7 +71,9 @@ class PropertyForm(forms.ModelForm):
             initial_val = self.initial.get('status') if hasattr(self, 'initial') and self.initial else None
             effective_status = curr or initial_val
             if effective_status and effective_status not in [c[0] for c in STATUS_CHOICES]:
-                self.fields['status'].choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+                extended_choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+                self.fields['status'].choices = extended_choices
+                self.fields['status'].widget.choices = extended_choices
 
     def clean_price(self):
         price = self.cleaned_data.get('price')
@@ -171,7 +167,9 @@ class BaseSheetPropertyForm(forms.ModelForm):
             initial_val = self.initial.get('status') if hasattr(self, 'initial') and self.initial else None
             effective_status = curr or initial_val
             if effective_status and effective_status not in [c[0] for c in STATUS_CHOICES]:
-                self.fields['status'].choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+                extended_choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+                self.fields['status'].choices = extended_choices
+                self.fields['status'].widget.choices = extended_choices
 
     def clean_price(self):
         val = self.cleaned_data.get('price')

@@ -112,7 +112,7 @@ else:
             'NAME': os.environ.get('DB_NAME', 'fkndmfoq_cbs_realestate_new'),
             'USER': os.environ.get('DB_USER', 'fkndmfoq_realestate_cbs'),
             'PASSWORD': os.environ.get('DB_PASSWORD', 'S@mpati@26'),
-            'HOST': os.environ.get('DB_HOST', '106.215.171.29'),
+            'HOST': os.environ.get('DB_HOST',' 175.101.96.124'),
             'PORT': os.environ.get('DB_PORT', '3306'),
             'OPTIONS': {
                 'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",

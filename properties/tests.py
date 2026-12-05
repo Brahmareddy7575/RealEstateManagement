@@ -36,12 +36,12 @@ class PropertyTests(TestCase):
     def test_dashboard_renders_eight_sheets(self):
         response = self.client.get(reverse('dashboard'))
         self.assertEqual(response.status_code, 200)
-        # All 8 sheets are present in navigation
+        # Active sheets are present in navigation; Close To Finish is excluded
         self.assertContains(response, 'Portfolio')
         self.assertContains(response, 'Buy Pending')
-        self.assertContains(response, 'ReadyToRehab')
+        self.assertContains(response, 'Ready For Rehab')
         self.assertContains(response, 'Rehab')
-        self.assertContains(response, 'Close To Finish')
+        self.assertNotContains(response, 'Close To Finish')
         self.assertContains(response, 'Active')
         self.assertContains(response, 'Sale Pending')
         self.assertContains(response, 'Sold')
@@ -97,14 +97,14 @@ class PropertyTests(TestCase):
         self.assertContains(resp_all, 'Beta Holdings')
 
     def test_dashboard_eight_sheets_filtering(self):
-        p_port = Property.objects.create(llc_name='Port Co', property_address='1 Port St', status='Active')
+        p_port = Property.objects.create(llc_name='Port Co', property_address='1 Port St', status='Active Full Rehab')
         p_buy = Property.objects.create(llc_name='Buy Co', property_address='10 Buy St', status='Buy Pending')
-        p_ready = Property.objects.create(llc_name='Ready Co', property_address='60 Ready St', status='ReadyToRehab')
-        p_rehab = Property.objects.create(llc_name='Rehab Co', property_address='20 Rehab St', status='Rehab')
+        p_ready = Property.objects.create(llc_name='Ready Co', property_address='60 Ready St', status='Full Rehab Ready')
+        p_rehab = Property.objects.create(llc_name='Rehab Co', property_address='20 Rehab St', status='Rehab Full Rehab')
         p_close = Property.objects.create(llc_name='Close Co', property_address='50 Close St', status='Close to Finish')
-        p_active = Property.objects.create(llc_name='Active Co', property_address='40 Active St', status='Active')
-        p_sale_pend = Property.objects.create(llc_name='SalePend Co', property_address='70 Sale St', status='Sale Pending')
-        p_sold = Property.objects.create(llc_name='Sold Co', property_address='30 Sold St', status='Sold')
+        p_active = Property.objects.create(llc_name='Active Co', property_address='40 Active St', status='Active Full Rehab')
+        p_sale_pend = Property.objects.create(llc_name='SalePend Co', property_address='70 Sale St', status='Sale Pending ASIS')
+        p_sold = Property.objects.create(llc_name='Sold Co', property_address='30 Sold St', status='Sold ASIS')
 
         # Filter: Portfolio contains all active properties
         resp = self.client.get(reverse('dashboard') + '?sheet=portfolio')
@@ -446,10 +446,11 @@ class AsisSheetsTests(TestCase):
         self.client.force_login(self.user)
 
     def test_asis_active_and_pending_removed_from_sheet_keys(self):
-        """Verify ASIS Active and ASIS Pending are removed from SHEET_KEYS."""
+        """Verify ASIS Active, ASIS Pending, and Close To Finish are removed from SHEET_KEYS."""
         self.assertNotIn('asis_active', SHEET_KEYS)
         self.assertNotIn('asis_pending', SHEET_KEYS)
-        self.assertEqual(len(SHEET_KEYS), 8)
+        self.assertNotIn('close_to_finish', SHEET_KEYS)
+        self.assertEqual(len(SHEET_KEYS), 7)
 
     def test_asis_active_and_pending_navigation_not_rendered(self):
         """Verify that neither ASIS Active nor ASIS Pending is rendered in the navigation bar."""
@@ -469,7 +470,7 @@ class AsisSheetsTests(TestCase):
         )
         p_active = Property.objects.create(
             property_address='202 Regular Active St',
-            status='Active',
+            status='Active Full Rehab',
             price=300000.00,
         )
 
@@ -492,7 +493,7 @@ class AsisSheetsTests(TestCase):
         )
         p_sale_pending = Property.objects.create(
             property_address='404 Regular Sale Pending Rd',
-            status='Sale Pending',
+            status='Sale Pending ASIS',
             price=190000.00,
         )
 
@@ -707,11 +708,11 @@ class SubcategoryIntegrationTests(TestCase):
     def test_five_sheets_display_property_address_header_and_clickable_link(self):
         """Verify Ready for Rehab, Rehab, Close To Finish, Active, and Sale Pending display Property Address header and clickable address."""
         cases = [
-            ('ready_for_rehab', 'ReadyToRehab', '101 Ready Rehab Rd'),
-            ('rehab', 'Rehab', '202 Rehab Progress St'),
+            ('ready_for_rehab', 'Full Rehab Ready', '101 Ready Rehab Rd'),
+            ('rehab', 'Rehab Full Rehab', '202 Rehab Progress St'),
             ('close_to_finish', 'CloseToFinish', '303 Close Finish Blvd'),
-            ('active', 'Active', '404 Active Market Ave'),
-            ('sale_pending', 'Sale Pending', '505 Sale Pending Ln'),
+            ('active', 'Active Full Rehab', '404 Active Market Ave'),
+            ('sale_pending', 'Sale Pending ASIS', '505 Sale Pending Ln'),
         ]
         for sheet_key, status_val, addr in cases:
             prop = Property.objects.create(property_address=addr, status=status_val)
@@ -728,7 +729,7 @@ class SubcategoryIntegrationTests(TestCase):
         """Verify ReadyToRehab label, Rehab Type removed, PropertyID in all sheets, and subcategory preselection on Add."""
         resp = self.client.get(reverse('dashboard'))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'ReadyToRehab')
+        self.assertContains(resp, 'Ready For Rehab')
 
         # Rehab Type removed from ReadyToRehab sheet
         resp_rfr = self.client.get(reverse('dashboard') + '?sheet=ready_for_rehab')
@@ -937,3 +938,96 @@ class SubcategoryIntegrationTests(TestCase):
         resp_new_sub_after = self.client.get(reverse('dashboard') + f"?sheet={new_cfg['sheet_key']}&subcategory={new_sub_key}")
         self.assertNotContains(resp_new_sub_after, prop0.property_address)
         self.assertContains(resp_new_sub_after, '<span class="badge bg-primary fs-6">1 Records</span>')
+
+    def test_parent_statuses_excluded_from_subcategory_tables_and_dropdown(self):
+        """Verify parent navigation Status records are excluded from subcategory tables and Status dropdown (except Buy Pending)."""
+        from properties.forms import STATUS_CHOICES, PropertyForm
+        from properties.sheet_config import SUBCATEGORY_MAP
+
+        choice_values = [c[0] for c in STATUS_CHOICES]
+        for removed_parent in ['ReadyToRehab', 'Rehab', 'Active', 'Sold', 'Sale Pending', 'Close to Finish']:
+            self.assertNotIn(removed_parent, choice_values)
+        self.assertIn('Buy Pending', choice_values)
+        self.assertEqual(len(SUBCATEGORY_MAP), 19)
+        for cfg in SUBCATEGORY_MAP.values():
+            self.assertIn(cfg['status_values'][0], choice_values)
+
+        parent_cases = [
+            ('ready_for_rehab', 'ReadyToRehab'),
+            ('rehab', 'Rehab'),
+            ('active', 'Active'),
+            ('sold', 'Sold'),
+            ('sale_pending', 'Sale Pending'),
+        ]
+        parent_props = {
+            sk: Property.objects.create(llc_name=f'Parent {sk}', property_address=f'ParentAddr {sk}', status=sv)
+            for sk, sv in parent_cases
+        }
+        sub_props = {
+            sub_key: Property.objects.create(
+                llc_name=f'Sub {idx}',
+                property_address=f'SubAddr {idx} {sub_key}',
+                status=cfg['status_values'][0],
+            )
+            for idx, (sub_key, cfg) in enumerate(SUBCATEGORY_MAP.items(), start=1)
+        }
+
+        # Main category tables (ReadyToRehab, Rehab, Active, Sold, Sale Pending) exclude parent Status records
+        for sk, _sv in parent_cases:
+            resp_main = self.client.get(reverse('dashboard') + f'?sheet={sk}')
+            self.assertEqual(resp_main.status_code, 200)
+            self.assertNotContains(resp_main, parent_props[sk].property_address)
+
+        # Each of the 19 subcategory tables displays only its matching Status record and excludes parent Status records
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            sk = cfg['sheet_key']
+            resp_sub = self.client.get(reverse('dashboard') + f'?sheet={sk}&subcategory={sub_key}')
+            self.assertEqual(resp_sub.status_code, 200)
+            self.assertContains(resp_sub, sub_props[sub_key].property_address)
+            self.assertContains(resp_sub, '<span class="badge bg-primary fs-6">1 Records</span>')
+            self.assertNotContains(resp_sub, parent_props[sk].property_address)
+            for other_key, other_prop in sub_props.items():
+                if other_key != sub_key:
+                    self.assertNotContains(resp_sub, other_prop.property_address)
+
+        # Editing an existing legacy parent-status record preserves its current status in the form dropdown
+        legacy_form = PropertyForm(instance=parent_props['ready_for_rehab'])
+        self.assertIn(('ReadyToRehab', 'ReadyToRehab'), legacy_form.fields['status'].widget.choices)
+
+    def test_buy_pending_regression(self):
+        """Verify Buy Pending navigation, URL, filtering, counts, sorting, and Add/Edit/Delete remain unchanged."""
+        Property.objects.create(llc_name='BP Co 2', property_address='200 Buy Pending Rd', status='Buy Pending', price=120000)
+        Property.objects.create(llc_name='BP Co 1', property_address='100 Buy Pending Rd', status='Buy Pending', price=100000)
+        Property.objects.create(llc_name='Sub Co', property_address='300 Rehab Sub Rd', status='Rehab Full Rehab')
+
+        bp_url = reverse('dashboard') + '?sheet=buy_pending&status=active&sort=PropertyID'
+        resp = self.client.get(bp_url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '?sheet=buy_pending&status=active&sort=PropertyID')
+        self.assertContains(resp, '100 Buy Pending Rd')
+        self.assertContains(resp, '200 Buy Pending Rd')
+        self.assertNotContains(resp, '300 Rehab Sub Rd')
+        self.assertContains(resp, '<span class="badge bg-primary fs-6">2 Records</span>')
+
+        resp_add = self.client.post(reverse('sheet_property_add', kwargs={'sheet': 'buy_pending'}), {
+            'property_address': '300 Buy Pending Rd',
+            'status': 'Buy Pending',
+            'price': '150000.00',
+        })
+        self.assertEqual(resp_add.status_code, 302)
+        p3 = Property.objects.get(property_address='300 Buy Pending Rd')
+        orig_id = p3.PropertyID
+
+        resp_edit = self.client.post(reverse('sheet_property_change', kwargs={'sheet': 'buy_pending', 'pk': p3.pk}), {
+            'property_address': '300 Buy Pending Updated',
+            'status': 'Buy Pending',
+            'price': '160000.00',
+        })
+        self.assertEqual(resp_edit.status_code, 302)
+        p3.refresh_from_db()
+        self.assertEqual(p3.PropertyID, orig_id)
+        self.assertEqual(p3.property_address, '300 Buy Pending Updated')
+
+        resp_del = self.client.post(reverse('sheet_property_delete', kwargs={'sheet': 'buy_pending', 'pk': p3.pk}))
+        self.assertEqual(resp_del.status_code, 302)
+        self.assertFalse(Property.objects.filter(pk=p3.pk).exists())

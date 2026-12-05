@@ -8,7 +8,6 @@ SHEET_KEYS = [
     'buy_pending',
     'ready_for_rehab',
     'rehab',
-    'close_to_finish',
     'active',
     'sale_pending',
     'sold',
@@ -108,7 +107,7 @@ SHEET_CONFIGS = {
     },
     'ready_for_rehab': {
         'key': 'ready_for_rehab',
-        'name': 'ReadyToRehab',
+        'name': 'Ready For Rehab',
         'columns': [
             {'header': 'PropertyID', 'field': 'PropertyID', 'type': 'id', 'width': 14, 'align': 'center'},
             {'header': 'Property Address', 'field': 'property_address', 'type': 'address', 'width': 47, 'align': 'left'},

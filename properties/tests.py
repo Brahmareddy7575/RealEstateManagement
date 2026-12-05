@@ -1031,3 +1031,73 @@ class SubcategoryIntegrationTests(TestCase):
         resp_del = self.client.post(reverse('sheet_property_delete', kwargs={'sheet': 'buy_pending', 'pk': p3.pk}))
         self.assertEqual(resp_del.status_code, 302)
         self.assertFalse(Property.objects.filter(pk=p3.pk).exists())
+
+    def test_property_creation_success_messages_all_20_locations_and_portfolio(self):
+        """Verify exact success message for all 19 subcategories, Buy Pending, and direct Portfolio creation."""
+        from properties.sheet_config import SUBCATEGORY_MAP
+
+        self.assertEqual(len(SUBCATEGORY_MAP), 19)
+
+        # 1. All 19 subcategories
+        for idx, (sub_key, cfg) in enumerate(SUBCATEGORY_MAP.items(), start=1):
+            addr = f'Msg Sub {idx} {sub_key}'
+            add_url = reverse('sheet_property_add', kwargs={'sheet': cfg['sheet_key']}) + f'?subcategory={sub_key}'
+            resp = self.client.post(
+                add_url,
+                {
+                    'property_address': addr,
+                    'status': cfg['status_values'][0],
+                    'subcategory': sub_key,
+                },
+                follow=True,
+            )
+            self.assertEqual(resp.status_code, 200)
+            prop = Property.objects.get(property_address=addr)
+            expected_msg = f"Property #{prop.PropertyID} created successfully in '{cfg['name']}' and Portfolio."
+            msgs = [str(m) for m in resp.context['messages']]
+            self.assertIn(expected_msg, msgs)
+
+        # 2. Buy Pending
+        bp_addr = 'Msg Buy Pending St'
+        resp_bp = self.client.post(
+            reverse('sheet_property_add', kwargs={'sheet': 'buy_pending'}),
+            {
+                'property_address': bp_addr,
+                'status': 'Buy Pending',
+            },
+            follow=True,
+        )
+        self.assertEqual(resp_bp.status_code, 200)
+        bp_prop = Property.objects.get(property_address=bp_addr)
+        bp_msgs = [str(m) for m in resp_bp.context['messages']]
+        self.assertIn(f"Property #{bp_prop.PropertyID} created successfully in 'Buy Pending' and Portfolio.", bp_msgs)
+
+        # 3. Direct Portfolio creation (both sheet_property_add('portfolio') and property_add)
+        port_addr = 'Msg Direct Portfolio St'
+        resp_port = self.client.post(
+            reverse('sheet_property_add', kwargs={'sheet': 'portfolio'}),
+            {
+                'property_address': port_addr,
+                'status': 'Sold ASIS',
+            },
+            follow=True,
+        )
+        self.assertEqual(resp_port.status_code, 200)
+        port_prop = Property.objects.get(property_address=port_addr)
+        port_msgs = [str(m) for m in resp_port.context['messages']]
+        self.assertIn(f"Property #{port_prop.PropertyID} created successfully in 'Portfolio'.", port_msgs)
+        self.assertNotIn(f"Property #{port_prop.PropertyID} created successfully in 'Portfolio' and Portfolio.", port_msgs)
+
+        port_addr2 = 'Msg Generic Portfolio St'
+        resp_port2 = self.client.post(
+            reverse('property_add'),
+            {
+                'property_address': port_addr2,
+                'status': 'Active Full Rehab',
+            },
+            follow=True,
+        )
+        self.assertEqual(resp_port2.status_code, 200)
+        port_prop2 = Property.objects.get(property_address=port_addr2)
+        port_msgs2 = [str(m) for m in resp_port2.context['messages']]
+        self.assertIn(f"Property #{port_prop2.PropertyID} created successfully in 'Portfolio'.", port_msgs2)

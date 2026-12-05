@@ -57,7 +57,13 @@ def sheet_property_add_view(request, sheet):
             if not property_obj.status and default_status:
                 property_obj.status = default_status
             property_obj.save()
-            messages.success(request, f"Property #{property_obj.PropertyID} created successfully in '{config['name']}' and Portfolio.")
+            if sub_config:
+                success_msg = f"Property #{property_obj.PropertyID} created successfully in '{sub_config['name']}' and Portfolio."
+            elif norm_sheet == 'portfolio':
+                success_msg = f"Property #{property_obj.PropertyID} created successfully in 'Portfolio'."
+            else:
+                success_msg = f"Property #{property_obj.PropertyID} created successfully in '{config['name']}' and Portfolio."
+            messages.success(request, success_msg)
             if sub_config:
                 return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}&subcategory={raw_sub}")
             return redirect(f"{reverse('dashboard')}?sheet={norm_sheet}")
@@ -167,7 +173,7 @@ def property_add_view(request):
         form = PropertyForm(request.POST)
         if form.is_valid():
             property_obj = form.save()
-            messages.success(request, f"Property #{property_obj.PropertyID} created successfully.")
+            messages.success(request, f"Property #{property_obj.PropertyID} created successfully in 'Portfolio'.")
             return redirect('dashboard')
     else:
         stage = request.GET.get('stage')

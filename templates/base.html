@@ -30,11 +30,6 @@
                         <li class="nav-item">
                             <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Properties</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'property_add' %}active{% endif %}" href="{% url 'property_add' %}">
-                                <i class="bi bi-plus-circle me-1"></i> Add Property
-                            </a>
-                        </li>
                         
                         {% if user.is_staff or user.is_superuser %}
                             <li class="nav-item">

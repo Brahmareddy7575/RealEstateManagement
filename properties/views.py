@@ -11,6 +11,7 @@ from .forms import (
     PropertyUpdateForm,
     PropertyExpenseForm,
     PropertyAssignmentForm,
+    STATUS_CHOICES,
     get_sheet_property_form_class,
 )
 from .sheet_config import get_valid_sheet_key, get_sheet_config, SHEET_CONFIGS, SUBCATEGORY_MAP
@@ -48,7 +49,9 @@ def sheet_property_add_view(request, sheet):
     FormClass = get_sheet_property_form_class(norm_sheet)
     raw_sub = (request.GET.get('subcategory') or request.POST.get('subcategory') or '').strip()
     sub_config = SUBCATEGORY_MAP.get(raw_sub)
-    default_status = sub_config['status_values'][0] if sub_config else SHEET_DEFAULT_STATUS.get(norm_sheet)
+    valid_dropdown_statuses = {c[0] for c in STATUS_CHOICES}
+    sheet_default = SHEET_DEFAULT_STATUS.get(norm_sheet)
+    default_status = sub_config['status_values'][0] if sub_config else (sheet_default if sheet_default in valid_dropdown_statuses else None)
 
     if request.method == 'POST':
         form = FormClass(request.POST)
@@ -97,7 +100,9 @@ def sheet_property_change_view(request, sheet, pk):
     FormClass = get_sheet_property_form_class(norm_sheet)
     raw_sub = (request.GET.get('subcategory') or request.POST.get('subcategory') or '').strip()
     sub_config = SUBCATEGORY_MAP.get(raw_sub)
-    default_status = sub_config['status_values'][0] if sub_config else SHEET_DEFAULT_STATUS.get(norm_sheet)
+    valid_dropdown_statuses = {c[0] for c in STATUS_CHOICES}
+    sheet_default = SHEET_DEFAULT_STATUS.get(norm_sheet)
+    default_status = sub_config['status_values'][0] if sub_config else (sheet_default if sheet_default in valid_dropdown_statuses else None)
 
     if getattr(property_obj, 'is_deleted', False) and request.method == 'POST':
         messages.warning(request, "This property is soft-deleted. Please restore it before modifying.")

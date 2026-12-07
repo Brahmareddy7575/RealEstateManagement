@@ -7,8 +7,10 @@
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none text-dark">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}?sheet={{ sheet }}" class="text-decoration-none text-dark">{{ sheet_name }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}"
+                    class="text-decoration-none text-dark">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}?sheet={{ sheet }}"
+                    class="text-decoration-none text-dark">{{ sheet_name }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ action }}</li>
         </ol>
     </nav>
@@ -17,20 +19,22 @@
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
             <div>
                 <h5 class="mb-0 text-uppercase fw-bold">
+                    {% if action == 'Add' %}
+                    Add Property
+                    {% else %}
                     {{ action }} Property &mdash; <span class="text-info">{{ sheet_name }}</span>
+                    {% endif %}
                 </h5>
-                <small class="text-light opacity-75">
-                    Excel Sheet Layout &bull; CR Master 2026(2).xlsx
-                </small>
             </div>
             {% if action == 'Change' and property_obj %}
-                <span class="badge bg-primary fs-6 px-3 py-2">
-                    PropertyID #{{ property_obj.PropertyID }} <span class="badge bg-light text-dark ms-1">Read-Only PK</span>
-                </span>
+            <span class="badge bg-primary fs-6 px-3 py-2">
+                PropertyID #{{ property_obj.PropertyID }} <span class="badge bg-light text-dark ms-1">Read-Only
+                    PK</span>
+            </span>
             {% else %}
-                <span class="badge bg-secondary fs-6 px-3 py-2">
-                    PropertyID: Auto-Generated (100000+)
-                </span>
+            <span class="badge bg-secondary fs-6 px-3 py-2">
+                PropertyID: Auto-Generated (100000+)
+            </span>
             {% endif %}
         </div>
 
@@ -38,55 +42,58 @@
             <form method="post" novalidate>
                 {% csrf_token %}
                 {% if current_subcategory %}
-                    <input type="hidden" name="subcategory" value="{{ current_subcategory }}">
+                <input type="hidden" name="subcategory" value="{{ current_subcategory }}">
                 {% endif %}
 
                 {% if form.non_field_errors %}
-                    <div class="alert alert-danger mb-4">
-                        <ul class="mb-0">
-                            {% for error in form.non_field_errors %}
-                                <li>{{ error }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+                <div class="alert alert-danger mb-4">
+                    <ul class="mb-0">
+                        {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
                 {% endif %}
 
                 {% if action == 'Change' and property_obj %}
-                    <!-- Display PropertyID as read-only primary key -->
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label class="form-label fw-bold text-muted small text-uppercase">System Primary Key (PropertyID)</label>
-                            <input type="text" class="form-control bg-light fw-bold text-primary" value="#{{ property_obj.PropertyID }}" readonly>
-                            <div class="form-text small">PropertyID is system-generated, permanent, and read-only.</div>
-                        </div>
+                <!-- Display PropertyID as read-only primary key -->
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold text-muted small text-uppercase">System Primary Key
+                            (PropertyID)</label>
+                        <input type="text" class="form-control bg-light fw-bold text-primary"
+                            value="#{{ property_obj.PropertyID }}" readonly>
+                        <div class="form-text small">PropertyID is system-generated, permanent, and read-only.</div>
                     </div>
+                </div>
                 {% endif %}
 
                 <!-- Sheet-Specific Form Fields -->
                 <div class="row g-3">
                     {% for field in form %}
-                        <div class="{% if field.name == 'property_address' %}col-12{% else %}col-md-6{% endif %}">
-                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold small text-uppercase text-secondary">
-                                {{ field.label }}
-                                {% if field.field.required %}
-                                    <span class="text-danger">*</span>
-                                {% endif %}
-                            </label>
-
-                            {{ field }}
-
-                            {% if field.help_text %}
-                                <div class="form-text small">{{ field.help_text }}</div>
+                    <div class="{% if field.name == 'property_address' %}col-12{% else %}col-md-6{% endif %}">
+                        <label for="{{ field.id_for_label }}"
+                            class="form-label fw-semibold small text-uppercase text-secondary">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                            <span class="text-danger">*</span>
                             {% endif %}
+                        </label>
 
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">
-                                    {% for error in field.errors %}
-                                        <div><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
+                        {{ field }}
+
+                        {% if field.help_text %}
+                        <div class="form-text small">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in field.errors %}
+                            <div><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                            {% endfor %}
                         </div>
+                        {% endif %}
+                    </div>
                     {% endfor %}
                 </div>
 
@@ -98,9 +105,9 @@
                     </a>
                     <button type="submit" class="btn btn-primary px-4 fw-semibold">
                         {% if action == 'Change' %}
-                            <i class="bi bi-check2-circle"></i> Save Changes
+                        <i class="bi bi-check2-circle"></i> Save Changes
                         {% else %}
-                            <i class="bi bi-plus-circle"></i> Add Property to {{ sheet_name }}
+                        <i class="bi bi-plus-circle"></i> Add New Property
                         {% endif %}
                     </button>
                 </div>

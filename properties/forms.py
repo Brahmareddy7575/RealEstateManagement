@@ -67,11 +67,9 @@ class PropertyForm(forms.ModelForm):
                 choices=STATUS_DROPDOWN_CHOICES,
                 attrs={'class': 'form-select'}
             )
-            curr = getattr(self.instance, 'status', None) if self.instance else None
-            initial_val = self.initial.get('status') if hasattr(self, 'initial') and self.initial else None
-            effective_status = curr or initial_val
-            if effective_status and effective_status not in [c[0] for c in STATUS_CHOICES]:
-                extended_choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+            curr = getattr(self.instance, 'status', None) if (self.instance and self.instance.pk) else None
+            if curr and curr not in [c[0] for c in STATUS_CHOICES]:
+                extended_choices = STATUS_DROPDOWN_CHOICES + [(curr, curr)]
                 self.fields['status'].choices = extended_choices
                 self.fields['status'].widget.choices = extended_choices
 
@@ -163,11 +161,9 @@ class BaseSheetPropertyForm(forms.ModelForm):
                 choices=STATUS_DROPDOWN_CHOICES,
                 attrs={'class': 'form-select'}
             )
-            curr = getattr(self.instance, 'status', None) if self.instance else None
-            initial_val = self.initial.get('status') if hasattr(self, 'initial') and self.initial else None
-            effective_status = curr or initial_val
-            if effective_status and effective_status not in [c[0] for c in STATUS_CHOICES]:
-                extended_choices = STATUS_DROPDOWN_CHOICES + [(effective_status, effective_status)]
+            curr = getattr(self.instance, 'status', None) if (self.instance and self.instance.pk) else None
+            if curr and curr not in [c[0] for c in STATUS_CHOICES]:
+                extended_choices = STATUS_DROPDOWN_CHOICES + [(curr, curr)]
                 self.fields['status'].choices = extended_choices
                 self.fields['status'].widget.choices = extended_choices
 
@@ -191,6 +187,12 @@ class BaseSheetPropertyForm(forms.ModelForm):
 
     def clean_rehab_cost(self):
         val = self.cleaned_data.get('rehab_cost')
+        if val is not None and val < 0:
+            raise forms.ValidationError("Rehab Budget cannot be negative.")
+        return val
+
+    def clean_RehabBudget(self):
+        val = self.cleaned_data.get('RehabBudget')
         if val is not None and val < 0:
             raise forms.ValidationError("Rehab Budget cannot be negative.")
         return val
@@ -250,7 +252,7 @@ class ReadyForRehabPropertyForm(BaseSheetPropertyForm):
         model = Property
         fields = [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'RehabBudget', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
@@ -261,8 +263,8 @@ class RehabPropertyForm(BaseSheetPropertyForm):
     class Meta:
         model = Property
         fields = [
-            'property_address', 'status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
+            'Crew', 'property_address', 'status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'RehabBudget', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
@@ -284,7 +286,7 @@ class ActivePropertyForm(BaseSheetPropertyForm):
         model = Property
         fields = [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'RehabBudget', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 
@@ -295,7 +297,7 @@ class SalePendingPropertyForm(BaseSheetPropertyForm):
         model = Property
         fields = [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'RehabBudget', 'arv'
         ]
         widgets = {k: STANDARD_WIDGETS[k] for k in fields if k in STANDARD_WIDGETS}
 

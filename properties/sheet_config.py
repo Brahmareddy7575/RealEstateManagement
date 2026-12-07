@@ -125,7 +125,7 @@ SHEET_CONFIGS = {
         ],
         'form_fields': [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'RehabBudget', 'arv'
         ],
         'field_labels': {
             'PropertyID': 'PropertyID',
@@ -141,6 +141,7 @@ SHEET_CONFIGS = {
             'sell_date': 'Sale Date',
             'sale_price': 'Sale Price',
             'rehab_cost': 'Rehab Budget',
+            'RehabBudget': 'Rehab Budget',
             'arv': 'ARV',
         }
     },
@@ -164,11 +165,12 @@ SHEET_CONFIGS = {
             {'header': 'ARV', 'field': 'arv', 'type': 'arv', 'width': 15, 'align': 'center'},
         ],
         'form_fields': [
-            'property_address', 'status', 'buy_date', 'buy_title', 'seller',
-            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'arv'
+            'Crew', 'property_address', 'status', 'buy_date', 'buy_title', 'seller',
+            'lender', 'llc_name', 'price', 'sell_date', 'sale_price', 'RehabBudget', 'arv'
         ],
         'field_labels': {
             'crew_name': 'Crew Name',
+            'Crew': 'Crew Name',
             'property_address': 'Property Address',
             'status': 'Status',
             'rehab_status': 'Status',
@@ -181,6 +183,7 @@ SHEET_CONFIGS = {
             'sell_date': 'Sale Date',
             'sale_price': 'Sale Price',
             'rehab_cost': 'Rehab Budget',
+            'RehabBudget': 'Rehab Budget',
             'arv': 'ARV',
         }
     },
@@ -241,7 +244,7 @@ SHEET_CONFIGS = {
         ],
         'form_fields': [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'RehabBudget', 'arv'
         ],
         'field_labels': {
             'property_address': 'Property Address',
@@ -255,6 +258,7 @@ SHEET_CONFIGS = {
             'sale_price': 'Sale Price',
             'sell_date': 'Sell Date',
             'rehab_cost': 'Rehab Budget',
+            'RehabBudget': 'Rehab Budget',
             'arv': 'ARV',
         }
     },
@@ -278,7 +282,7 @@ SHEET_CONFIGS = {
         ],
         'form_fields': [
             'property_address', 'status', 'buy_date', 'buy_title', 'seller', 'lender',
-            'llc_name', 'price', 'sale_price', 'sell_date', 'arv'
+            'llc_name', 'price', 'sale_price', 'sell_date', 'RehabBudget', 'arv'
         ],
         'field_labels': {
             'property_address': 'Property Address',
@@ -292,6 +296,7 @@ SHEET_CONFIGS = {
             'sale_price': 'Sale Price',
             'sell_date': 'Sell Date',
             'rehab_cost': 'Rehab Budget',
+            'RehabBudget': 'Rehab Budget',
             'arv': 'ARV',
         }
     },

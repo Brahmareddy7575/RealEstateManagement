@@ -115,7 +115,8 @@ class AccountTests(TestCase):
 
         # Check that core navigation links exist
         self.assertContains(response, 'Properties')
-        self.assertContains(response, 'Add Property')
+        self.assertContains(response, 'Add New Property')
+        self.assertNotContains(response, 'href="/properties/add/"')
         self.assertContains(response, 'Manage Users')
         self.assertContains(response, 'Logout')
 

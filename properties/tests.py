@@ -174,6 +174,15 @@ class PropertyTests(TestCase):
                     self.assertEqual(form.fields[field_name].label, expected_label)
 
     def test_property_add_generic(self):
+        get_resp = self.client.get(reverse('property_add'))
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, '<label for="id_status" class="form-label fw-bold">Status</label>')
+        self.assertNotContains(get_resp, 'Portfolio Status / Substatus')
+        self.assertNotContains(get_resp, 'Rehab Type / Subcategory')
+        self.assertNotContains(get_resp, 'Internal Notes')
+        self.assertNotContains(get_resp, 'List Price ($)')
+        self.assertEqual(get_resp.content.decode().count('id="id_status"'), 1)
+
         response = self.client.post(reverse('property_add'), {
             'llc_name': 'Gamma Properties LLC',
             'property_address': '300 Elm St',
@@ -866,8 +875,9 @@ class SubcategoryIntegrationTests(TestCase):
             self.assertContains(resp, 'card-header bg-dark text-white')
             self.assertContains(resp, cfg['full_name'])
             self.assertContains(resp, '<span class="badge bg-primary fs-6">0 Records</span>')
-            self.assertContains(resp, 'btn btn-sm btn-success fw-semibold shadow-sm')
-            self.assertContains(resp, f"Add Property to {cfg['full_name']}")
+            self.assertContains(resp, 'btn btn-success fw-semibold shadow-sm')
+            self.assertContains(resp, 'Add New Property')
+            self.assertNotContains(resp, f"Add Property to {cfg['full_name']}")
             self.assertNotIn('_', cfg['full_name'])
             if cfg['sheet_key'] == 'active':
                 self.assertNotContains(resp, 'Active - Active')
@@ -1101,3 +1111,66 @@ class SubcategoryIntegrationTests(TestCase):
         port_prop2 = Property.objects.get(property_address=port_addr2)
         port_msgs2 = [str(m) for m in resp_port2.context['messages']]
         self.assertIn(f"Property #{port_prop2.PropertyID} created successfully in 'Portfolio'.", port_msgs2)
+
+    def test_add_property_forms_status_dropdown_excludes_parent_names(self):
+        """Verify all Add Property forms display Buy Pending + subcategory statuses and exclude parent navigation names."""
+        from properties.sheet_config import SHEET_KEYS, SUBCATEGORY_MAP
+
+        parent_names = {'ReadyToRehab', 'Rehab', 'Active', 'Sale Pending', 'Sold'}
+        urls_to_check = [reverse('property_add')]
+        urls_to_check.extend(reverse('sheet_property_add', kwargs={'sheet': sk}) for sk in SHEET_KEYS)
+        urls_to_check.extend(
+            reverse('sheet_property_add', kwargs={'sheet': cfg['sheet_key']}) + f'?subcategory={sub_key}'
+            for sub_key, cfg in SUBCATEGORY_MAP.items()
+        )
+
+        for url in urls_to_check:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            if url != reverse('property_add'):
+                self.assertNotContains(resp, 'Add Property &mdash;')
+                self.assertNotContains(resp, 'Excel Sheet Layout')
+                self.assertNotContains(resp, 'CR Master')
+            choices = [c[0] for c in resp.context['form'].fields['status'].widget.choices if c[0]]
+            for parent in parent_names:
+                self.assertNotIn(parent, choices, f"Parent status '{parent}' should not be in dropdown for {url}")
+            self.assertIn('Buy Pending', choices)
+            for cfg in SUBCATEGORY_MAP.values():
+                self.assertIn(cfg['status_values'][0], choices)
+
+    def test_add_property_forms_synced_with_table_columns(self):
+        """Verify all navigation table columns are present in their Add Property forms and save to Portfolio."""
+        col_to_form_field = {'crew_name': 'Crew', 'rehab_cost': 'RehabBudget'}
+        for sk in SHEET_KEYS:
+            cfg = SHEET_CONFIGS[sk]
+            form_fields = set(get_sheet_property_form_class(sk).Meta.fields)
+            for col in cfg['columns']:
+                f = col['field']
+                if f == 'PropertyID':
+                    continue
+                expected_field = col_to_form_field.get(f, f)
+                self.assertIn(expected_field, form_fields, f"Missing '{expected_field}' in '{sk}' form")
+
+        # Save Crew & RehabBudget via Rehab Add Property form and verify in Rehab & Portfolio tables
+        resp = self.client.post(
+            reverse('sheet_property_add', kwargs={'sheet': 'rehab'}) + '?subcategory=rehab_full_rehab',
+            {
+                'Crew': 'Alpha Crew',
+                'property_address': '901 Synced Columns Ave',
+                'status': 'Rehab Full Rehab',
+                'RehabBudget': '27500.00',
+                'subcategory': 'rehab_full_rehab',
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        prop = Property.objects.get(property_address='901 Synced Columns Ave')
+        self.assertEqual(prop.Crew, 'Alpha Crew')
+        self.assertEqual(float(prop.RehabBudget), 27500.00)
+
+        resp_rehab = self.client.get(reverse('dashboard') + '?sheet=rehab&subcategory=rehab_full_rehab')
+        self.assertContains(resp_rehab, 'Alpha Crew')
+        self.assertContains(resp_rehab, '$27,500.00')
+
+        resp_port = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+        self.assertContains(resp_port, 'Alpha Crew')
+        self.assertContains(resp_port, '$27,500.00')

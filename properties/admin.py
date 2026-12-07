@@ -19,8 +19,8 @@ class PropertyAssignmentInline(admin.TabularInline):
 
 @admin.register(Property)
 class PropertyAdmin(admin.ModelAdmin):
-    list_display = ('PropertyID', 'llc_name', 'property_address', 'status', 'Crew', 'RehabBudget', 'SellerProceeds', 'price', 'buy_date', 'sale_price', 'sell_date', 'is_deleted')
-    list_filter = ('is_deleted', 'status', 'buy_date', 'sell_date')
+    list_display = ('PropertyID', 'llc_name', 'property_address', 'status', 'Crew', 'RehabBudget', 'SellerProceeds', 'price', 'buy_date', 'sale_price', 'sell_date')
+    list_filter = ('status', 'buy_date', 'sell_date')
     search_fields = ('llc_name', 'property_address', 'seller', 'lender', 'status', 'Crew')
     inlines = [PropertyDocumentInline, PropertyUpdateInline, PropertyExpenseInline, PropertyAssignmentInline]
 

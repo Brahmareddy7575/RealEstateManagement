@@ -262,10 +262,13 @@ def property_restore_view(request, pk):
     Handle generic property restore request.
     """
     property_obj = get_object_or_404(Property, pk=pk)
-    try:
-        property_obj.is_deleted = False
-        property_obj.save(update_fields=['is_deleted'])
-        messages.success(request, f"Property #{property_obj.PropertyID} restored successfully.")
-    except Exception as e:
-        messages.error(request, f"Failed to restore Property #{property_obj.PropertyID}: {e}")
+    if hasattr(Property, 'is_deleted'):
+        try:
+            property_obj.is_deleted = False
+            property_obj.save(update_fields=['is_deleted'])
+            messages.success(request, f"Property #{property_obj.PropertyID} restored successfully.")
+        except Exception as e:
+            messages.error(request, f"Failed to restore Property #{property_obj.PropertyID}: {e}")
+    else:
+        messages.info(request, f"Property #{property_obj.PropertyID} is active.")
     return redirect('dashboard')

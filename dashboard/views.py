@@ -69,14 +69,14 @@ def dashboard_view(request, subcategory=None):
     sort_param = request.GET.get('sort', 'PropertyID').strip()
     status_filter = request.GET.get('status', 'active').strip().lower()
 
-    # Base active/deleted filter
+    # Base active/deleted filter (is_deleted column removed from production schema)
     if status_filter == 'deleted':
-        queryset = Property.objects.filter(is_deleted=True)
+        queryset = Property.objects.none()
     elif status_filter == 'all':
         queryset = Property.objects.all()
     else:
         status_filter = 'active'
-        queryset = Property.objects.filter(is_deleted=False)
+        queryset = Property.objects.all()
 
     # Filter by subcategory using existing Status column or main sheet status mapping (including subcategories)
     if sub_config:
@@ -139,8 +139,8 @@ def dashboard_view(request, subcategory=None):
     # Format property rows for exact sheet layout
     formatted_rows = [format_property_row(p, effective_sheet_config) for p in page_obj]
 
-    # Dynamic counts for all sheets independently (excluding soft-deleted properties)
-    active_props = Property.objects.filter(is_deleted=False)
+    # Dynamic counts for all sheets independently
+    active_props = Property.objects.all()
     sheet_counts = {}
     for k in SHEET_KEYS:
         q_sheet = _build_sheet_status_q(k)

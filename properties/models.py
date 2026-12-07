@@ -23,7 +23,6 @@ class Property(models.Model):
 
     sale_price = models.DecimalField(max_digits=13, decimal_places=2, null=True, blank=True, db_column='SalePrice', verbose_name="Sale Price")
     sell_date = models.DateField(null=True, blank=True, db_column='SellDate', verbose_name="Sell Date / Sale Date")
-    is_deleted = models.BooleanField(default=False, db_column='is_deleted', verbose_name="Is Deleted")
     Crew = models.CharField(max_length=255, null=True, blank=True, db_column='Crew', verbose_name="Crew")
     RehabBudget = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, db_column='RehabBudget', verbose_name="Rehab Budget")
     SellerProceeds = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, db_column='SellerProceeds', verbose_name="Seller Proceeds")

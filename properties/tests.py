@@ -79,16 +79,15 @@ class PropertyTests(TestCase):
             property_address='200 Main St',
             price=300000.00,
             status='Buy Pending',
-            is_deleted=True,
         )
         # Search LLC name
         resp = self.client.get(reverse('dashboard') + '?sheet=buy_pending&q_llc=Alpha')
         self.assertContains(resp, 'Alpha LLC')
         self.assertNotContains(resp, 'Beta Holdings')
 
-        # Deleted status filter
+        # Deleted status filter returns empty since hard-delete is used
         resp_del = self.client.get(reverse('dashboard') + '?sheet=buy_pending&status=deleted')
-        self.assertContains(resp_del, 'Beta Holdings')
+        self.assertNotContains(resp_del, 'Beta Holdings')
         self.assertNotContains(resp_del, 'Alpha LLC')
 
         # All status filter
@@ -1171,6 +1170,30 @@ class SubcategoryIntegrationTests(TestCase):
         self.assertContains(resp_rehab, 'Alpha Crew')
         self.assertContains(resp_rehab, '$27,500.00')
 
+        # Check 10-column table rendering on Sold ASIS and Portfolio with NULL fields
+        Property.objects.create(
+            PropertyID=81,
+            llc_name='Nandireddy LLC',
+            property_address='302 Main St, Shirley, IN 47384',
+            buy_date='2025-08-08',
+            buy_title='Hocker',
+            seller='VR',
+            lender='Cash',
+            status='Sold ASIS',
+            price=35000.00,
+        )
+        for url in [
+            reverse('dashboard') + '?sheet=portfolio',
+            reverse('dashboard') + '?sheet=sold',
+            reverse('dashboard') + '?sheet=sold&subcategory=sold_asis',
+        ]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, '302 Main St, Shirley, IN 47384')
+            self.assertContains(resp, 'Nandireddy LLC')
+            self.assertContains(resp, 'Sold ASIS')
+
         resp_port = self.client.get(reverse('dashboard') + '?sheet=portfolio')
+        self.assertContains(resp_port, '<span class="badge bg-primary fs-6">')
         self.assertContains(resp_port, 'Alpha Crew')
         self.assertContains(resp_port, '$27,500.00')

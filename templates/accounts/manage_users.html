@@ -43,10 +43,12 @@
                             <td>{{ u.first_name|default:"-" }}</td>
                             <td>{{ u.last_name|default:"-" }}</td>
                             <td class="text-center">
-                                {% if u.is_superuser %}
-                                    <span class="badge bg-primary">Admin</span>
+                                {% if u.is_admin_role %}
+                                    <span class="badge bg-primary">ADMIN</span>
+                                {% elif u.is_hr_role %}
+                                    <span class="badge bg-warning text-dark">HR</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">User</span>
+                                    <span class="badge bg-info text-dark">SALES</span>
                                 {% endif %}
                             </td>
                             <td class="text-center">
@@ -70,13 +72,15 @@
                                         </button>
                                     </form>
 
-                                    <!-- Toggle admin level privilege -->
+                                    {% if u.is_superuser and u != request.user %}
+                                    <!-- Revoke extra admin privilege -->
                                     <form action="{% url 'user_toggle_admin' u.pk %}" method="post" class="d-inline">
                                         {% csrf_token %}
-                                        <button type="submit" class="btn btn-xs {% if u.is_superuser %}btn-outline-info{% else %}btn-outline-primary{% endif %} px-2 py-0" style="font-size: 0.75rem;" {% if u == request.user %}disabled{% endif %}>
-                                            {% if u.is_superuser %}Revoke Admin{% else %}Grant Admin{% endif %}
+                                        <button type="submit" class="btn btn-xs btn-outline-info px-2 py-0" style="font-size: 0.75rem;">
+                                            Revoke Admin
                                         </button>
                                     </form>
+                                    {% endif %}
 
                                     <!-- Delete account -->
                                     <form action="{% url 'user_delete' u.pk %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete user {{ u.username|escapejs }}?');">

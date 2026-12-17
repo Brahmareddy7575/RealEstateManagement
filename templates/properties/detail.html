@@ -9,6 +9,7 @@
             Property Details: PropertyID #{{ property.PropertyID }}
         </h5>
         <div class="d-flex align-items-center gap-2">
+            {% if user.is_admin_role %}
             {% if not property.is_deleted %}
                 <a href="{% url 'sheet_property_change' 'portfolio' property.pk %}" class="btn btn-sm btn-primary fw-semibold">
                     <i class="bi bi-pencil-square me-1"></i> Edit Property
@@ -26,6 +27,7 @@
                         <i class="bi bi-arrow-counterclockwise me-1"></i> Restore Property
                     </button>
                 </form>
+            {% endif %}
             {% endif %}
             <a href="{% url 'dashboard' %}?sheet={{ 'portfolio' }}" class="btn btn-sm btn-outline-light">
                 <i class="bi bi-arrow-left me-1"></i> Back to Dashboard

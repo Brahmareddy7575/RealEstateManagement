@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.http import HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -9,6 +10,7 @@ from properties.sheet_config import (
     SUBCATEGORIES_BY_SHEET,
     SUBCATEGORY_MAP,
     normalize_sheet_key,
+    get_valid_sheet_key,
     get_sheet_config,
     format_property_row
 )
@@ -50,6 +52,17 @@ def _build_sheet_status_q(sheet_key):
 def dashboard_view(request, subcategory=None):
     # Subcategory selection overrides sheet key to its parent main category
     raw_subcategory = (subcategory or request.GET.get('subcategory') or '').strip()
+    is_admin = getattr(request.user, 'is_admin_role', False)
+
+    if not is_admin:
+        if raw_subcategory:
+            return HttpResponseForbidden("You do not have permission to access this page.")
+        raw_sheet_input = (request.GET.get('sheet') or request.GET.get('stage') or '').strip()
+        if raw_sheet_input and get_valid_sheet_key(raw_sheet_input) != 'portfolio':
+            return HttpResponseForbidden("You do not have permission to access this page.")
+        if request.GET.get('status', 'active').strip().lower() == 'deleted':
+            return HttpResponseForbidden("You do not have permission to access this page.")
+
     sub_config = SUBCATEGORY_MAP.get(raw_subcategory)
     current_subcategory = raw_subcategory if sub_config else None
 
@@ -150,30 +163,31 @@ def dashboard_view(request, subcategory=None):
             sheet_counts[k] = active_props.filter(q_sheet).count()
     total_active_properties = active_props.count()
 
-    # Build navigation items for main categories and their subcategories
+    # Build navigation items for main categories and their subcategories (ADMIN only)
     sheet_nav_items = []
-    for k in SHEET_KEYS:
-        cfg = SHEET_CONFIGS[k]
-        sub_items = []
-        for sub in SUBCATEGORIES_BY_SHEET.get(k, []):
-            q_sub = Q()
-            for val in sub['status_values']:
-                q_sub |= Q(status__iexact=val)
-            sub_count = active_props.filter(q_sub).count()
-            sub_items.append({
-                'key': sub['key'],
-                'name': sub['name'],
-                'count': sub_count,
-                'is_active': (sub['key'] == current_subcategory),
+    if is_admin:
+        for k in SHEET_KEYS:
+            cfg = SHEET_CONFIGS[k]
+            sub_items = []
+            for sub in SUBCATEGORIES_BY_SHEET.get(k, []):
+                q_sub = Q()
+                for val in sub['status_values']:
+                    q_sub |= Q(status__iexact=val)
+                sub_count = active_props.filter(q_sub).count()
+                sub_items.append({
+                    'key': sub['key'],
+                    'name': sub['name'],
+                    'count': sub_count,
+                    'is_active': (sub['key'] == current_subcategory),
+                })
+            sheet_nav_items.append({
+                'key': k,
+                'name': cfg['name'],
+                'count': sheet_counts.get(k, 0),
+                'is_active': (k == current_sheet),
+                'has_active_subcategory': any(s['is_active'] for s in sub_items),
+                'subcategories': sub_items,
             })
-        sheet_nav_items.append({
-            'key': k,
-            'name': cfg['name'],
-            'count': sheet_counts.get(k, 0),
-            'is_active': (k == current_sheet),
-            'has_active_subcategory': any(s['is_active'] for s in sub_items),
-            'subcategories': sub_items,
-        })
 
     # Sort toggle helper
     def get_toggle_sort(field):

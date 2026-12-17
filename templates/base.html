@@ -31,7 +31,7 @@
                             <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Properties</a>
                         </li>
                         
-                        {% if user.is_staff or user.is_superuser %}
+                        {% if user.is_admin_role %}
                             <li class="nav-item">
                                 <a class="nav-link {% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}" href="{% url 'manage_users' %}">Manage Users</a>
                             </li>

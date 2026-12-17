@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import Http404
+from django.http import Http404, HttpResponseForbidden
 from django.views.decorators.http import require_POST
+from accounts.decorators import admin_required
 from .models import Property, PropertyUpdate, PropertyExpense, PropertyAssignment
 from .forms import (
     PropertyForm,
@@ -36,6 +37,7 @@ SHEET_DEFAULT_STATUS = {
 # ==============================================================================
 
 @login_required
+@admin_required
 def sheet_property_add_view(request, sheet):
     """
     Open an Add form containing only the fields belonging to the selected Excel sheet.
@@ -87,6 +89,7 @@ def sheet_property_add_view(request, sheet):
 
 
 @login_required
+@admin_required
 def sheet_property_change_view(request, sheet, pk):
     """
     Open a Change form allowing editing only the fields belonging to the selected Excel sheet.
@@ -143,6 +146,7 @@ def sheet_property_change_view(request, sheet, pk):
 
 
 @login_required
+@admin_required
 @require_POST
 def sheet_property_delete_view(request, sheet, pk):
     """
@@ -170,6 +174,7 @@ def sheet_property_delete_view(request, sheet, pk):
 # ==============================================================================
 
 @login_required
+@admin_required
 def property_add_view(request):
     """
     Open the full Property add form using existing Property model fields.
@@ -195,6 +200,9 @@ def property_detail_view(request, pk):
     """
     property_obj = get_object_or_404(Property, pk=pk)
     edit_mode = request.GET.get('edit', 'false') == 'true'
+
+    if not getattr(request.user, 'is_admin_role', False) and (edit_mode or request.method == 'POST'):
+        return HttpResponseForbidden("You do not have permission to modify properties.")
 
     if getattr(property_obj, 'is_deleted', False) and (edit_mode or request.method == 'POST'):
         messages.warning(request, "This property is soft-deleted. Please restore it before modifying.")
@@ -235,11 +243,13 @@ def property_detail_view(request, pk):
 
 
 @login_required
+@admin_required
 def property_edit_view(request, pk):
     return redirect(f"{reverse('property_detail', kwargs={'pk': pk})}?edit=true")
 
 
 @login_required
+@admin_required
 @require_POST
 def property_delete_view(request, pk):
     """
@@ -256,6 +266,7 @@ def property_delete_view(request, pk):
 
 
 @login_required
+@admin_required
 @require_POST
 def property_restore_view(request, pk):
     """

@@ -449,7 +449,7 @@ class StatusColumnTests(TestCase):
 
 class AsisSheetsTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='asistester', password='password123')
+        self.user = User.objects.create_superuser(username='asistester', password='password123')
         self.client = Client()
         self.client.force_login(self.user)
 
@@ -550,7 +550,7 @@ class AsisSheetsTests(TestCase):
 
 class PortfolioNewColumnsTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='porttester', password='password123')
+        self.user = User.objects.create_superuser(username='porttester', password='password123')
         self.client = Client()
         self.client.force_login(self.user)
 
@@ -615,7 +615,7 @@ class PortfolioNewColumnsTests(TestCase):
 
 class SubcategoryIntegrationTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='subtester', password='password123')
+        self.user = User.objects.create_superuser(username='subtester', password='password123')
         self.client = Client()
         self.client.force_login(self.user)
 
@@ -1197,3 +1197,126 @@ class SubcategoryIntegrationTests(TestCase):
         self.assertContains(resp_port, '<span class="badge bg-primary fs-6">')
         self.assertContains(resp_port, 'Alpha Crew')
         self.assertContains(resp_port, '$27,500.00')
+
+
+class RoleBasedAccessControlTests(TestCase):
+    """Verify ADMIN, SALES, and HR role-based permissions in UI and backend views."""
+
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username='rbac_admin',
+            email='admin@ops.local',
+            password='password123',
+        )
+        self.sales = User.objects.create_user(
+            username='rbac_sales',
+            email='sales@ops.local',
+            password='password123',
+        )
+        self.sales.set_role(User.ROLE_SALES)
+        self.hr = User.objects.create_user(
+            username='rbac_hr',
+            email='hr@ops.local',
+            password='password123',
+        )
+        self.hr.set_role(User.ROLE_HR)
+        self.prop = Property.objects.create(
+            llc_name='RBAC LLC',
+            property_address='500 RBAC Blvd',
+            status='Sold ASIS',
+            price=125000.00,
+        )
+        self.client = Client()
+
+    def test_admin_has_full_access(self):
+        from properties.sheet_config import SHEET_KEYS, SUBCATEGORY_MAP
+        self.client.force_login(self.admin)
+        self.assertTrue(self.admin.is_admin_role)
+
+        # All main sheets and subcategories accessible
+        for sk in SHEET_KEYS:
+            resp = self.client.get(reverse('dashboard') + f'?sheet={sk}')
+            self.assertEqual(resp.status_code, 200)
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            resp = self.client.get(reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}")
+            self.assertEqual(resp.status_code, 200)
+
+        # Portfolio shows Add New Property, Edit, Delete, and Manage Users
+        resp_port = self.client.get(reverse('dashboard'))
+        self.assertContains(resp_port, 'Add New Property')
+        self.assertContains(resp_port, 'Edit')
+        self.assertContains(resp_port, 'Delete')
+        self.assertContains(resp_port, 'Manage Users')
+
+        # Manage Users accessible
+        self.assertEqual(self.client.get(reverse('manage_users')).status_code, 200)
+
+    def _assert_readonly_portfolio_only(self, user):
+        from properties.sheet_config import SHEET_KEYS, SUBCATEGORY_MAP
+        self.client.force_login(user)
+
+        # Portfolio is accessible read-only
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '500 RBAC Blvd')
+        self.assertNotContains(resp, 'Add New Property')
+        self.assertNotContains(resp, 'Manage Users')
+        self.assertNotContains(resp, 'btn-action-edit')
+        self.assertNotContains(resp, 'btn-action-delete')
+        self.assertNotContains(resp, 'Buy Pending')
+        self.assertNotContains(resp, 'Ready For Rehab')
+
+        # Property detail is readable, but edit/delete buttons are hidden
+        resp_detail = self.client.get(reverse('property_detail', kwargs={'pk': self.prop.pk}))
+        self.assertEqual(resp_detail.status_code, 200)
+        self.assertContains(resp_detail, '500 RBAC Blvd')
+        self.assertNotContains(resp_detail, 'Edit Property')
+        self.assertNotContains(resp_detail, 'btn-outline-danger')
+
+        # Restricted sheets return 403
+        for sk in SHEET_KEYS:
+            if sk != 'portfolio':
+                r = self.client.get(reverse('dashboard') + f'?sheet={sk}')
+                self.assertEqual(r.status_code, 403, f"Expected 403 for sheet={sk}")
+
+        # All 19 subcategories (query param and URL route) return 403
+        for sub_key, cfg in SUBCATEGORY_MAP.items():
+            r1 = self.client.get(reverse('dashboard') + f"?sheet={cfg['sheet_key']}&subcategory={sub_key}")
+            self.assertEqual(r1.status_code, 403)
+            r2 = self.client.get(reverse('subcategory_dashboard', kwargs={'subcategory': sub_key}))
+            self.assertEqual(r2.status_code, 403)
+
+        # Add, Edit, Delete, and User Management endpoints return 403
+        forbidden_get_urls = [
+            reverse('property_add'),
+            reverse('sheet_property_add', kwargs={'sheet': 'portfolio'}),
+            reverse('sheet_property_change', kwargs={'sheet': 'portfolio', 'pk': self.prop.pk}),
+            reverse('property_edit', kwargs={'pk': self.prop.pk}),
+            reverse('property_detail', kwargs={'pk': self.prop.pk}) + '?edit=true',
+            reverse('manage_users'),
+            reverse('user_create'),
+            reverse('user_edit', kwargs={'pk': self.sales.pk}),
+        ]
+        for url in forbidden_get_urls:
+            self.assertEqual(self.client.get(url).status_code, 403, f"Expected 403 GET for {url}")
+
+        forbidden_post_urls = [
+            reverse('property_add'),
+            reverse('sheet_property_add', kwargs={'sheet': 'portfolio'}),
+            reverse('sheet_property_change', kwargs={'sheet': 'portfolio', 'pk': self.prop.pk}),
+            reverse('sheet_property_delete', kwargs={'sheet': 'portfolio', 'pk': self.prop.pk}),
+            reverse('property_delete', kwargs={'pk': self.prop.pk}),
+            reverse('property_detail', kwargs={'pk': self.prop.pk}),
+            reverse('user_create'),
+        ]
+        for url in forbidden_post_urls:
+            self.assertEqual(self.client.post(url, {'property_address': 'Hack'}).status_code, 403, f"Expected 403 POST for {url}")
+
+        # Verify property record was not modified or deleted
+        self.assertTrue(Property.objects.filter(pk=self.prop.pk, property_address='500 RBAC Blvd').exists())
+
+    def test_sales_role_portfolio_readonly_and_403_restrictions(self):
+        self._assert_readonly_portfolio_only(self.sales)
+
+    def test_hr_role_portfolio_readonly_and_403_restrictions(self):
+        self._assert_readonly_portfolio_only(self.hr)

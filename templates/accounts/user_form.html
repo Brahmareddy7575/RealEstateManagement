@@ -10,7 +10,7 @@
                 <h5 class="mb-0 text-uppercase tracking-wider">{% if is_edit %}Modify User Details: {{ target_user.username }}{% else %}Create New User{% endif %}</h5>
             </div>
             <div class="card-body p-4">
-                <form method="post" novalidate>
+                <form method="post" autocomplete="off" novalidate>
                     {% csrf_token %}
                     
                     {% if form.non_field_errors %}
@@ -31,7 +31,13 @@
                         </div>
                         <div class="mb-3">
                             <label for="id_password" class="form-label fw-bold">Password <span class="text-danger">*</span></label>
-                            {{ form.password }}
+                            <div class="password-input-wrapper">
+                                {{ form.password }}
+                                <button type="button" class="password-toggle-btn" data-target="id_password"
+                                    aria-label="Show password" title="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
                             {% if form.password.errors %}
                                 <div class="text-danger small mt-1">{% for error in form.password.errors %}{{ error }}{% endfor %}</div>
                             {% endif %}
@@ -60,14 +66,6 @@
                             {% if form.last_name.errors %}
                                 <div class="text-danger small mt-1">{% for error in form.last_name.errors %}{{ error }}{% endfor %}</div>
                             {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="form-check mb-4 bg-light p-3 border rounded">
-                        <div class="ms-4">
-                            <input type="checkbox" name="is_admin" id="id_is_admin" class="form-check-input" {% if form.is_admin.value %}checked{% endif %} {% if is_edit and target_user == request.user %}disabled{% endif %}>
-                            <label for="id_is_admin" class="form-check-label fw-bold">Grant Administrator Privileges</label>
-                            <div class="form-text">Admins can manage properties and modify other user profiles and credentials.</div>
                         </div>
                     </div>
 

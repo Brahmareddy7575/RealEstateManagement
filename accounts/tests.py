@@ -42,27 +42,28 @@ class AccountTests(TestCase):
             email='other@ops.local',
             password='password123'
         )
-        # Edit other_admin with is_admin unchecked (not passed in POST)
-        response = self.client.post(reverse('user_edit', kwargs={'pk': other_admin.pk}), {
-            'email': 'other_updated@ops.local',
-            'first_name': 'Other',
-            'last_name': 'User',
-        })
+        response = self.client.post(reverse('user_toggle_admin', kwargs={'pk': other_admin.pk}))
         self.assertEqual(response.status_code, 302)
         other_admin.refresh_from_db()
         self.assertFalse(other_admin.is_superuser)
         self.assertFalse(other_admin.is_staff)
+        self.assertEqual(other_admin.effective_role, User.ROLE_SALES)
 
-    def test_admin_can_promote_user(self):
-        response = self.client.post(reverse('user_edit', kwargs={'pk': self.regular_user.pk}), {
-            'email': 'joe_admin@ops.local',
-            'first_name': 'Joe',
-            'last_name': 'Boss',
-            'is_admin': 'on',
+    def test_admin_can_create_non_admin_user_without_role_field(self):
+        resp_get = self.client.get(reverse('user_create'))
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertNotIn('role', resp_get.context['form'].fields)
+        self.assertNotContains(resp_get, 'id_role')
+
+        resp_post = self.client.post(reverse('user_create'), {
+            'username': 'salesuser1',
+            'password': 'password123',
+            'email': 'sales1@ops.local',
         })
-        self.assertEqual(response.status_code, 302)
-        self.regular_user.refresh_from_db()
-        self.assertTrue(self.regular_user.is_superuser)
+        self.assertEqual(resp_post.status_code, 302)
+        sales_u = User.objects.get(username='salesuser1')
+        self.assertEqual(sales_u.effective_role, User.ROLE_SALES)
+        self.assertFalse(sales_u.is_superuser)
 
     def test_toggle_login_access(self):
         # Disable login
@@ -106,7 +107,7 @@ class AccountTests(TestCase):
     def test_regular_user_cannot_access_manage_users(self):
         self.client.force_login(self.regular_user)
         response = self.client.get(reverse('manage_users'))
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)
 
     def test_top_navigation_single_admin_button_no_duplicate(self):
         # Admin is logged in (username='superman', is_superuser=True)

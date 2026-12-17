@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import messages
@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.utils.http import url_has_allowed_host_and_scheme
 from .models import User
 from .forms import UserCreationForm, UserEditForm
+from .decorators import admin_required
 
 @never_cache
 @ensure_csrf_cookie
@@ -41,7 +42,7 @@ def profile_view(request):
     return render(request, 'accounts/profile.html')
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def manage_users_view(request):
     q = request.GET.get('q', '').strip()
     users_list = User.objects.all()
@@ -56,7 +57,7 @@ def manage_users_view(request):
     return render(request, 'accounts/manage_users.html', {'users_list': users_list, 'q': q})
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def user_create_view(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
@@ -69,17 +70,12 @@ def user_create_view(request):
     return render(request, 'accounts/user_form.html', {'form': form, 'is_edit': False})
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def user_edit_view(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     if request.method == 'POST':
         form = UserEditForm(request.POST, instance=target_user, current_user=request.user)
         if form.is_valid():
-            # Guard to prevent demoting oneself if explicitly attempted
-            is_admin_value = form.cleaned_data.get('is_admin')
-            if target_user == request.user and not is_admin_value:
-                messages.error(request, "You cannot revoke your own administrator privileges.")
-                return redirect('manage_users')
             form.save()
             messages.success(request, f"User details for '{target_user.username}' updated successfully.")
             return redirect('manage_users')
@@ -88,7 +84,7 @@ def user_edit_view(request, pk):
     return render(request, 'accounts/user_form.html', {'form': form, 'is_edit': True, 'target_user': target_user})
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def user_delete_view(request, pk):
     if request.method == 'POST':
         target_user = get_object_or_404(User, pk=pk)
@@ -101,7 +97,7 @@ def user_delete_view(request, pk):
     return redirect('manage_users')
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def user_toggle_login_view(request, pk):
     if request.method == 'POST':
         target_user = get_object_or_404(User, pk=pk)
@@ -115,22 +111,21 @@ def user_toggle_login_view(request, pk):
     return redirect('manage_users')
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def user_toggle_admin_view(request, pk):
     if request.method == 'POST':
         target_user = get_object_or_404(User, pk=pk)
         if target_user == request.user:
             messages.error(request, "You cannot revoke admin privileges for yourself.")
+        elif target_user.is_superuser:
+            target_user.set_role(User.ROLE_SALES)
+            messages.success(request, f"Access level for {target_user.username} set to SALES.")
         else:
-            target_user.is_superuser = not target_user.is_superuser
-            target_user.is_staff = target_user.is_superuser
-            target_user.save()
-            role_str = "Administrator" if target_user.is_superuser else "User"
-            messages.success(request, f"Access level for {target_user.username} set to {role_str}.")
+            messages.error(request, "Cannot create another ADMIN account. Only SALES or HR roles can be assigned.")
     return redirect('manage_users')
 
 @login_required
-@user_passes_test(lambda u: u.is_superuser, login_url='dashboard')
+@admin_required
 def user_reset_password_view(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     if request.method == 'POST':
